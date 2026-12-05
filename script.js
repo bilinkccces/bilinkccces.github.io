@@ -48,6 +48,7 @@ const i18n = {
     'contact.addr': 'Address: Greater Vancouver, British Columbia, Canada',
     'contact.email': 'Email: info@bilinkccces.ca',
     'contact.web': 'Website: bilinkccces.ca',
+    'contact.youtube': 'Riseya on YouTube (@RiseyaOfficial)',
     'footer.rights': '© 2026 BILINK Canada-China Culture & Education Society. All rights reserved.'
   },
   'zh-Hans': {
@@ -97,6 +98,7 @@ const i18n = {
     'contact.addr': '地址：加拿大不列颠哥伦比亚省大温哥华地区',
     'contact.email': '邮箱：info@bilinkccces.ca',
     'contact.web': '官网：bilinkccces.ca',
+    'contact.youtube': 'Riseya 官方 YouTube 频道 (@RiseyaOfficial)',
     'footer.rights': '© 2026 比邻加中文化教育协会. 版权所有.'
   },
   'zh-Hant': {
@@ -146,6 +148,7 @@ const i18n = {
     'contact.addr': '地址：加拿大卑詩省大溫哥華地區',
     'contact.email': '郵箱：info@bilinkccces.ca',
     'contact.web': '官網：bilinkccces.ca',
+    'contact.youtube': 'Riseya 官方 YouTube 頻道 (@RiseyaOfficial)',
     'footer.rights': '© 2026 比鄰加中文化教育協會. 版權所有.'
   }
 };
