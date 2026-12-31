@@ -505,14 +505,23 @@ function chart(box) {
   M.rows.split(';').forEach((row, j) => { const n = row ? row.split(',') : []; for (let i = 0; i < n.length; i += 2) for (let q = 0; q < parseInt(n[i + 1], 36); q += 1) { const x = M.x + (parseInt(n[i], 36) + q + (j % 2) / 2) * M.s, y = M.y + j * M.s * 0.866; dots.push([x, y, Math.hypot(x - hx, y - hy), Math.min(...towns.map((t) => Math.hypot(x - t.x, y - t.y)))]); } });
   orgs[orgs.length - 1].classList.add('edge');
   const tours = [2, 7, 0, 9, 4, 11, 6, 1, 8, 3, 10, 5].map((to) => [(to + 5) % 12, to]); // someone in one community, an organization in another
-  let W = 0, H = 0, ink = null, sky = '', pick = -1, since = 0, told = -1;
+  let W = 0, H = 0, ink = null, sky = '', pick = -1, kin = [], since = 0, told = '-1';
   const api = { size: null, draw: null, changed() {} };
-  const choose = (n) => { if (n === pick) return; pick = n; since = 0; box.classList.toggle('picked', n >= 0); api.changed(); };
+  const choose = (n, group = n < 0 ? [] : [n]) => { if (n === pick && group.length === kin.length) return; pick = n; kin = group; since = 0; box.classList.toggle('picked', n >= 0); api.changed(); };
+  // the tiles beside the map: a kind stands for every organization of that kind
+  const tiles = [...document.querySelectorAll('.kinds button')], every = (tile) => orgs.flatMap((el, n) => (el.dataset.kind === tile.dataset.kind ? [n] : []));
+  let kept = null;
+  const keep = (tile) => { kept = tile; tiles.forEach((el) => el.setAttribute('aria-pressed', el === tile)); if (tile) choose(every(tile)[0], every(tile)); else choose(-1); };
+  tiles.forEach((tile) => {
+    tile.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse') choose(every(tile)[0], every(tile)); });
+    tile.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse') keep(kept); });
+    tile.addEventListener('click', () => keep(kept === tile ? null : tile));
+  });
   orgs.forEach((el, n) => {
     el.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse') choose(n); });
-    el.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse') choose(-1); });
+    el.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse') keep(kept); });
   });
-  document.addEventListener('click', (ev) => { const el = ev.target.closest('.org'), n = orgs.indexOf(el); if (n >= 0) choose(n); else if (pick >= 0) choose(-1); });
+  document.addEventListener('click', (ev) => { const el = ev.target.closest('.org'), n = orgs.indexOf(el); if (ev.target.closest('.kinds')) return; if (n >= 0) { keep(null); choose(n); } else if (pick >= 0) keep(null); });
   const size = () => { const r = Math.min(2, devicePixelRatio || 1); W = box.clientWidth; H = box.clientHeight; canvas.width = W * r; canvas.height = H * r; ctx.setTransform(r, 0, 0, r, 0, 0); };
   const colours = () => { const now = document.documentElement.dataset.sky; if (now === sky) return; sky = now; const s = getComputedStyle(document.documentElement), v = (k) => s.getPropertyValue(`--${k}`).trim(); ink = { dots: v('dots'), near: v('dot2'), a: v('arc1'), b: v('arc2') }; };
   const draw = (lift, time) => {
@@ -532,33 +541,33 @@ function chart(box) {
     const top = (t) => 0.16 + 0.2 * t.d, on = (t, q) => see(mix(hx, t.x, q), mix(hy, t.y, q), 4 * top(t) * q * (1 - q));
     const line = (pts) => { ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); };
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    const from = pick < 0 ? -1 : tours.find((t) => t[1] === pick)[0];
+    const from = kin.map((n) => tours.find((t) => t[1] === n)[0]);
     const lands = towns.map((t) => ease(t.from + 0.18, t.from + 0.3, lift));
     towns.forEach((t, i) => {
       const go = ease(t.from, t.from + 0.24, lift); if (!go) return;
       const a = see(hx, hy, 0), b = see(t.x, t.y, 0), g = ctx.createLinearGradient(a[0], a[1], b[0], b[1]), pts = Array.from({ length: 41 }, (_, n) => on(t, go * n / 40));
       g.addColorStop(0, ink.a); g.addColorStop(1, ink.b);
-      const dim = pick < 0 || i === pick || i === from ? 1 : 0.18, bold = i === pick ? 1.6 : 1;
+      const dim = pick < 0 || kin.includes(i) || from.includes(i) ? 1 : 0.18, bold = kin.includes(i) ? 1.6 : 1;
       ctx.strokeStyle = ink.near; ctx.globalAlpha = 0.16 * dim; ctx.lineWidth = 3; line([a, see(mix(hx, t.x, go), mix(hy, t.y, go), 0)]);
       ctx.strokeStyle = g; ctx.globalAlpha = 0.13 * dim; ctx.lineWidth = 7 * bold; line(pts); ctx.globalAlpha = 0.9 * dim; ctx.lineWidth = (phone ? 1.4 : 2) * bold; line(pts);
       const wide2 = Math.max(1, (phone ? 22 : W < 961 ? 40 : 47) / (0.2 * zoom)); // people stand clear of the organization at any size
       M.folk.forEach(([fx, fy], n) => { const f = see(t.x + fx * wide2 * lands[i], t.y + fy * wide2 * lands[i], 0), el = ones[i * M.folk.length + n]; ctx.strokeStyle = ink.near; ctx.globalAlpha = 0.8 * lands[i] * dim; ctx.lineWidth = 1.3; line([b, f]); el.style.transform = `translate(${f[0].toFixed(1)}px, ${f[1].toFixed(1)}px) scale(${(f[2] * lands[i]).toFixed(3)})`; });
       orgs[i].style.transform = `translate(${b[0].toFixed(1)}px, ${b[1].toFixed(1)}px) scale(${(b[2] * lands[i]).toFixed(3)})`;
     });
-    const show = (i, also) => (!lands[i] ? 0 : pick < 0 || i === pick || also ? 1 : 0.28);
-    orgs.forEach((el, i) => { el.style.opacity = show(i, false); }); ones.forEach((el, n) => { const i = Math.floor(n / M.folk.length); el.style.opacity = show(i, i === from); });
+    const show = (i, also) => (!lands[i] ? 0 : pick < 0 || kin.includes(i) || also ? 1 : 0.28);
+    orgs.forEach((el, i) => { el.style.opacity = show(i, false); }); ones.forEach((el, n) => { const i = Math.floor(n / M.folk.length); el.style.opacity = show(i, from.includes(i)); });
     let news = -1; // the community whose name shows: the chosen one, or where a journey has just arrived
     // journeys: a person, through BiLink, to an organization somewhere else
     const live = ease(0.82, 0.95, lift);
     if (pick >= 0 && !since) since = time || 1;
-    if (live) (pick < 0 ? [0, 0.5] : [0]).forEach((shift) => {
-      const beat = pick < 0 ? time / 4200 + shift : Math.max(0, time - since) / 2600, [f, t] = pick < 0 ? tours[(Math.floor(beat) * 2 + (shift ? 1 : 0)) % tours.length] : [from, pick], q = beat % 1, p = ease(0, 0.86, q), A = towns[f], B = towns[t], half = A.d / (A.d + B.d);
+    if (live) (pick < 0 ? [0, 0.5] : kin.map(() => 0)).forEach((shift, nth) => {
+      const beat = pick < 0 ? time / 4200 + shift : Math.max(0, time - since) / 2600, [f, t] = pick < 0 ? tours[(Math.floor(beat) * 2 + (shift ? 1 : 0)) % tours.length] : [from[nth], kin[nth]], q = beat % 1, p = ease(0, 0.86, q), A = towns[f], B = towns[t], half = A.d / (A.d + B.d);
       const spot = (v) => (v < half ? on(A, 1 - v / half) : on(B, (v - half) / (1 - half)));
       for (let n = 0; n < 16; n += 1) { const v = p - n * 0.011; if (v <= 0 || q > 0.88) break; const [x, y, k] = spot(v); ctx.globalAlpha = live * (1 - n / 16) ** 1.6; ctx.fillStyle = ink.b; ctx.beginPath(); ctx.arc(x, y, (n ? 3.4 - n * 0.16 : 4.6) * k * (phone ? 0.7 : 1), 0, 6.3); ctx.fill(); }
       const hit = clamp((q - 0.84) / 0.16); if (q > 0.62 && !shift) news = t; if (hit) { const [x, y, k] = see(B.x, B.y, 0); ctx.globalAlpha = live * (1 - hit); ctx.strokeStyle = ink.b; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.ellipse(x, y, (20 + 34 * hit) * k * (phone ? 0.65 : 1), (20 + 34 * hit) * k * s * (phone ? 0.65 : 1), 0, 0, 6.3); ctx.stroke(); }
     });
-    if (pick >= 0) news = pick;
-    if (news !== told) { told = news; orgs.forEach((el, i) => el.classList.toggle('named', i === news)); }
+    const names = pick >= 0 ? kin : [news];
+    if (names.join() !== told) { told = names.join(); orgs.forEach((el, i) => el.classList.toggle('named', names.includes(i))); tiles.forEach((el) => el.classList.toggle('on', names.some((n) => n >= 0 && orgs[n].dataset.kind === el.dataset.kind))); }
     const h = see(hx, hy, 0); // rings around BiLink
     [0, 0.5].forEach((d) => { const q = (time / 3600 + d) % 1; ctx.globalAlpha = 0.5 * (1 - q); ctx.strokeStyle = ink.near; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(h[0], h[1], zoom * 0.42 * q + 10, (zoom * 0.42 * q + 10) * s, 0, 0, 6.3); ctx.stroke(); });
     ctx.globalAlpha = 1;
