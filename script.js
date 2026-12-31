@@ -437,13 +437,14 @@ function chart(box) {
   const draw = (lift, time) => {
     if (!W) return;
     colours();
-    const phone = W < 641, e = ease(0, 0.8, lift), tilt = mix(1.5, phone ? 1.24 : 0.8, e), s = Math.sin(tilt), c = Math.cos(tilt), D = 9;
-    const wide = Math.min(W * (phone ? 0.174 : 0.171), H * (phone ? 0.2 : 0.31)), zoom = wide * Math.exp(Math.log(phone ? 3.2 : 3.6) * (1 - e));
-    const tx = mix(hx, phone ? 0.18 : 0.12, e), ty = mix(hy, phone ? -0.05 : 0.05, e), ox = W * 0.5, oy = H * mix(0.52, W < H ? 0.49 : 0.515, e);
-    const see = (x, y, h) => { const u = x - tx, v = y - ty, k = D / (D - v * c - h * s); return [ox + u * k * zoom, oy + (v * s - h * c) * k * zoom, k]; };
+    // straight down on the map, so the country keeps its true shape; tall screens centre it, wide ones leave the left for the words
+    const phone = W < 641, tall = W < H * 1.15, e = ease(0, 0.8, lift), s = 1, D = 9;
+    const wide = tall ? Math.min(W * 0.178, H * 0.15) : Math.min(W * 0.12, H * 0.203), zoom = wide * Math.exp(Math.log(phone ? 4.2 : 4.6) * (1 - e));
+    const tx = mix(hx, 0.28, e), ty = mix(hy, -0.36, e), ox = mix(W * 0.5, tall ? W * 0.5 : Math.max(W * 0.5, W - 2.78 * wide - W * 0.045), e), oy = H * mix(0.52, tall ? 0.48 : 0.5, e);
+    const see = (x, y, h) => { const u = x - tx, v = y - ty, k = D / (D - h * 0.2); return [ox + u * k * zoom, oy + (v - h * 0.6) * k * zoom, k]; };
     ctx.clearRect(0, 0, W, H);
     // land: dots brighten as a ring from BiLink passes, and stay brighter around each community
-    const ring = lift > 0.05 ? ((time / 5200) % 1) * (far + 1.2) : -9, heaps = [[], [], [], []], r0 = Math.max(1, zoom * 0.0098);
+    const ring = lift > 0.05 ? ((time / 5200) % 1) * (far + 1.2) : -9, heaps = [[], [], [], []], r0 = Math.max(1, zoom * 0.0135);
     dots.forEach(([x, y, d, near]) => { const p = see(x, y, 0); if (p[0] < -9 || p[0] > W + 9 || p[1] < -9 || p[1] > H + 9) return; const wave = Math.max(0, 1 - Math.abs(d - ring) / 0.17), lit = near < 0.3 || d < 0.34; heaps[(lit ? 2 : 0) + (wave > 0.35 ? 1 : 0)].push(p); });
     heaps.forEach((h, n) => { ctx.fillStyle = n ? ink.near : ink.dots; ctx.globalAlpha = [0.85, 0.75, 0.62, 1][n]; ctx.beginPath(); h.forEach(([x, y, k]) => { const r = r0 * k * (n % 2 ? 1.45 : n ? 1.15 : 1); ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 6.3); }); ctx.fill(); });
     // routes: each rises from BiLink and lands in a community
