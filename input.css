@@ -264,8 +264,8 @@ footer { background: var(--foot); color: #fff; }
 }
 /* a phone held sideways: low screens */
 @media (max-height: 520px) and (orientation: landscape) {
-  .hero { height: max(400px, 100svh); min-height: 0; } .hero .in { padding-top: calc(var(--hd) + 18px); } .hero h1 { font-size: 40px; } .hero p { margin-top: 10px; } .go { margin-top: 16px; }
-  .frame { min-height: 0; } .frame > h3 { top: 14px; max-width: 34%; font-size: 20px; } .kinds, .tell .tags { display: none; } .tell { bottom: 14px; } .tell .key { flex-direction: column; gap: 6px; }
+  .hero { height: max(390px, 100svh); min-height: 0; } .hero .in { padding-top: calc(var(--hd) + 8px); padding-bottom: 76px; } .hero h1 { font-size: 34px; } .hero p { margin-top: 8px; font-size: 16px; line-height: 1.5; } .go { margin-top: 14px; }
+  .frame { min-height: 0; } .frame > h3 { top: 14px; max-width: 34%; font-size: 20px; } .kinds, .tell .tags { display: none; } .tell { bottom: 14px; } .tell .key { flex-direction: column; gap: 6px; } .frame > small { right: auto; left: calc(var(--pad) + 130px); bottom: 22px; }
   .at { top: 92px; padding: 5px 12px 6px; opacity: 0; } .at b { font-size: 18px; } .trip .at.north { top: 92px; }
   .sheet[open] { flex-direction: row; } .sheet { width: 100%; max-height: 96svh; } .sheet figure { flex: 0 0 38%; height: auto; } .sheet .body { padding-top: 22px; padding-bottom: 18px; } .sheet h2 { font-size: 24px; } .sheet .body > p { margin-top: 10px; } .sheet .deed { padding-top: 14px; }
 }

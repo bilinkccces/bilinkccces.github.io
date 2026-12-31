@@ -251,7 +251,7 @@ const said = (one) => { // the words of one program
 const even = () => {
   const all = [...$$('.cards article')], body = sheet.querySelector('.body');
   sheet.style.height = ''; sheet.classList.add('gauge');
-  const tall = Math.max(...all.map((one) => { said(one); return Math.ceil(body.getBoundingClientRect().height) + 1; }));
+  const tall = Math.max(...all.map((one) => { said(one); return body.offsetHeight + 2; })); // 2: a rounded-down height would bring a scrollbar
   sheet.classList.remove('gauge');
   const figure = sheet.querySelector('figure'), stacked = getComputedStyle(sheet).flexDirection === 'column';
   sheet.style.height = `${Math.ceil(stacked ? tall + figure.offsetHeight : Math.max(460, tall))}px`;
