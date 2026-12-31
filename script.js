@@ -814,7 +814,7 @@ if (!calm.matches && 'IntersectionObserver' in window) {
   const drop = (e) => {
     if (!hand || e.pointerId !== hand.id) return;
     const [t, x] = hand.trail.find(([at]) => e.timeStamp - at < 90) || [e.timeStamp, hand.x], time = e.timeStamp - t;
-    let pace = time > 8 ? Math.max(-6, Math.min(6, (x - hand.x) / time)) : 0, before = performance.now(); // px a millisecond
+    let pace = time > 8 ? Math.max(-4, Math.min(4, (x - hand.x) / time)) : 0, before = performance.now(); // px a millisecond
     hand = null; held = false; stage.classList.remove('held');
     const coast = (now) => {
       const dt = Math.min(50, Math.max(0, now - before));
