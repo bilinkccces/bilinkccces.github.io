@@ -459,7 +459,7 @@ void main(){
     float k=float(i), q=x+.35*sin(x*.8+t*.06+k*2.1)+.12*sin(x*2.1-t*.09+k);
     float foot=.12+.13*k+.09*sin(x*.9+t*.05+k*1.7)+.04*sin(x*2.6-t*.08+k*3.);
     float d=p.y-foot;
-    float rays=.42+.4*soft(q*9.+t*(.16+.05*k)+k*17.)+.18*soft(q*23.-t*.21+k*31.);
+    float rays=.48+.38*soft(q*6.+t*(.12+.04*k)+k*17.)+.14*soft(q*13.-t*.16+k*31.);
     float patch_=smoothstep(.3,.72,soft(q*.62+k*7.3+t*.025));
     float tall=.2+.12*soft(q*2.4-t*.07+k*9.);
     float body=smoothstep(-.02,.07,d)*exp(-max(d,0.)/tall);
