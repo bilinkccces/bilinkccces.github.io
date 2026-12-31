@@ -744,7 +744,7 @@ if (!calm.matches) document.querySelectorAll('.who a').forEach((link, which) => 
     part.page.setAttribute('opacity', p < 1 && w > 0.3 ? 1 : 0); part.page.setAttribute('transform', `translate(948 ${F(-7 * Math.sqrt(1 - q * q))}) scale(${q.toFixed(3)} 1) translate(-948 0)`);
     reader.head(w * (5 + 5 * S(t * 2.6))); reader.body(0, 0, w * S(t * 1.3)); reader.hand(0, 0, 0); reader.hand(1, 0, 0);
     const hop = w * 5 * Math.max(0, S(t * 5)), jump = w * 5 * Math.max(0, S(t * 5 + 2.4));
-    pupil.body(0, -hop); pupil.hand(0, w * (-3 + 2.5 * S(t * 9)), w * -20 - hop); pupil.hand(1, w * 2, -hop - w * 2 * Math.abs(S(t * 5))); pupil.head(w * 5 * S(t * 2.5));
+    pupil.body(0, -hop); pupil.hand(0, w * -2, w * (-3 + 3 * S(t * 9)) - hop); pupil.hand(1, w * 2, -hop - w * 2 * Math.abs(S(t * 5))); pupil.head(w * 5 * S(t * 2.5));
     friend.body(0, -jump, w * 2 * S(t * 2.5)); friend.hand(0, w * -4, -jump * 1.6 - w * 4); friend.hand(1, w * 4, -jump * 1.6 - w * 4); friend.head(w * -5 * S(t * 2.5 + 1));
   }, (t, w) => { // a warm handshake, and a box full of good will
     const s = t % 2.8, shake = w * 5 * S(s * 11) * keys(s, [[0, 0], [0.2, 1], [1.4, 1], [1.8, 0], [2.8, 0]]), nod = w * keys(s, [[0, 0], [0.4, 6], [0.8, 0], [1.2, 6], [1.7, 0], [2.8, 0]]);
