@@ -219,6 +219,7 @@ function openSheet(n) {
     const root = document.documentElement;
     root.style.paddingRight = `${Math.max(0, innerWidth - root.clientWidth)}px`; root.style.overflow = 'hidden';
     sheet.showModal();
+    get('h2').focus();
   }
   get('.body').scrollTop = 0;
   requestAnimationFrame(() => { get('figure').className = 'on'; });
@@ -645,7 +646,7 @@ if (!calm.matches && 'IntersectionObserver' in window) {
   document.addEventListener('click', (e) => { if (e.target.closest('a[href^="#"]')) gliding = true; }); // a jump lands where it was sent
   const chapters = () => { // [position, reach ahead, reach behind], in screens
     const y = scrollY, up = (el) => el.getBoundingClientRect().top + y - bar.offsetHeight, end = (el) => el.getBoundingClientRect().bottom + y - innerHeight;
-    return [[0, 0.3, 0.12], [up(one('.say')), 0.3, 0.12], [up(grow), 0.3, 0, 'in'], [end(grow), 0, 0.3, 'out'], [up(one('.prog')), 0.45, 0.12], [up(strip), 0.45, 0, 'in'], [end(strip), 0, 0.5, 'out'], [up(one('.join')), 0.55, 0.1]];
+    return [[0, 0.3, 0.12], [up(one('.about')) + parseFloat(getComputedStyle(one('.about')).paddingTop) - 44, 0.3, 0.12], [up(grow), 0.3, 0, 'in'], [end(grow), 0, 0.3, 'out'], [up(one('.prog')), 0.45, 0.12], [up(strip), 0.45, 0, 'in'], [end(strip), 0, 0.5, 'out'], [up(one('.join')), 0.55, 0.1]];
   };
   const settle = () => {
     if (gliding) { gliding = false; way = 0; return; }
