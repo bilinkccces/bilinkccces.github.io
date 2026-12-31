@@ -668,6 +668,108 @@ document.querySelector('.route').addEventListener('keydown', (e) => {
 });
 mark(0);
 
+// "Get involved": the people of the chosen window come to life. Every hand is a target, the elbows are worked out, so hands stay on what they hold.
+if (!calm.matches) document.querySelectorAll('.who a').forEach((link, which) => {
+  const pic = link.querySelector('.bit'), part = {}, folk = {}, F = (v) => v.toFixed(1), S = Math.sin;
+  pic.querySelectorAll('[data-m]').forEach((el) => { part[el.dataset.m] = el; });
+  const bend = (sx, sy, tx, ty, a, b, side) => {
+    const dx = tx - sx, dy = ty - sy, d = Math.max(0.01, Math.hypot(dx, dy)), m = Math.min(d, (a + b) * 0.998), g = Math.atan2(dy, dx) + side * Math.acos(Math.max(-1, Math.min(1, (a * a + m * m - b * b) / (2 * a * m))));
+    return [sx + a * Math.cos(g), sy + a * Math.sin(g), sx + dx * m / d, sy + dy * m / d];
+  };
+  pic.querySelectorAll('[data-who]').forEach((g) => {
+    const [x, y, k, neck] = g.dataset.at.split(',').map(Number), arms = [], legs = [...g.querySelectorAll('[data-leg]')].map((el) => [el.dataset.leg.split(',').map(Number), el.children[0], el.children[1]]), heads = g.querySelectorAll('[data-head]');
+    g.querySelectorAll('[data-arm]').forEach((el) => { const v = el.dataset.arm.split(',').map(Number); arms[v[0]] = [v, [...el.querySelectorAll('path')], el.querySelector('circle')]; });
+    let mx = 0, my = 0, turn = 0;
+    folk[g.dataset.who] = {
+      body(dx, dy, r = 0) { [mx, my, turn] = [dx, dy, r * Math.PI / 180]; g.setAttribute('transform', `translate(${F(x + dx)} ${F(y + dy)}) rotate(${F(r)}) scale(${k})`); },
+      hand(n, dx, dy) { // how far the hand has moved in the street, whatever the body does
+        const [v, paths, palm] = arms[n], [, sx, sy, a, side, rx, ry] = v, X = rx * k + dx - mx, Y = ry * k + dy - my, c = Math.cos(turn), s = S(turn);
+        const [ex, ey, hx, hy] = bend(sx, sy, (X * c + Y * s) / k, (Y * c - X * s) / k, a, a * 0.95, side);
+        paths[0].setAttribute('d', `M${sx} ${sy}L${F(ex)} ${F(ey)}L${F(hx)} ${F(hy)}`);
+        if (paths[1]) paths[1].setAttribute('d', `M${sx} ${sy}L${F(sx + (ex - sx) * 0.62)} ${F(sy + (ey - sy) * 0.62)}`);
+        palm.setAttribute('cx', F(hx)); palm.setAttribute('cy', F(hy));
+      },
+      foot(n, dx, dy, spare = 0) {
+        const [[sx, sy, long, side, ax, ay], leg, shoe] = legs[n], [kx, ky, fx, fy] = bend(sx, sy, ax + dx, ay + dy, long + spare, long + spare, side);
+        leg.setAttribute('d', `M${sx} ${sy}L${F(kx)} ${F(ky)}L${F(fx)} ${F(fy)}`); shoe.setAttribute('transform', `translate(${F(dx)} ${F(dy)})`);
+      },
+      head(r) { heads.forEach((h) => h.setAttribute('transform', `rotate(${F(r)} 0 ${neck})`)); }, k,
+    };
+  });
+  const move = (el, dx, dy, r = 0, ox = 0, oy = 0) => el.setAttribute('transform', `translate(${F(dx)} ${F(dy)})${r ? ` rotate(${F(r)} ${ox} ${oy})` : ''}`);
+  const keys = (t, list) => { // eased steps between [time, value] pairs
+    let n = 1; while (n < list.length - 1 && t > list[n][0]) n += 1;
+    const [a, u] = list[n - 1], [b, v] = list[n], p = clamp((t - a) / (b - a));
+    return u + (v - u) * p * p * (3 - 2 * p);
+  };
+  const { dad, mum, kid, flyer, digger, waterer, shooter, reader, pupil, friend, host, guest, giver } = folk;
+  const scene = [(t, w) => { // a kite in the wind, a wave to the neighbours
+    const dx = w * (9 * S(t * 1.3) + 3 * S(t * 2.9)), dy = w * (6 * S(t * 1.9 + 1) - 4), r = w * (11 * S(t * 1.3 + 0.9)), a = r * Math.PI / 180, tug = w * S(t * 2.6);
+    move(part.kite, dx, dy, r, 330, 87);
+    const tx = 330 + dx - 29 * S(a), ty = 87 + dy + 29 * Math.cos(a), hx = 281 + 2.5 * tug, hy = 293 - 3 * tug;
+    part.string.setAttribute('d', `M${F(hx)} ${F(hy)}Q${F(300 + dx * 0.3 - 5 * tug)} ${F(200 + 5 * tug)} ${F(tx)} ${F(ty)}`);
+    const c = 1 + w * (S(t * 6) * 1.4 - 1), e = w * 5 * S(t * 6 - 0.9), f = w * 7 * S(t * 6 - 1.8);
+    part.ribbon.setAttribute('d', `M330 116q${F(-8 * c)} 11 ${F(e)} 20t${F(f - 1)} 19`);
+    move(part.bow1, -2.56 * (c - 1) + 0.64 * e, 0, w * 14 * S(t * 6 - 0.5), 329, 132); move(part.bow2, 4 * (c - 1) + 1.5 * e + 0.28 * f, 0, w * 18 * S(t * 6 - 1.3), 330, 146);
+    flyer.body(0, 0, w * (-3 + 2 * S(t * 1.3))); flyer.hand(0, 2 * tug, 2.5 * tug); flyer.hand(1, hx - 281, hy - 293); flyer.head(w * (-8 + 3 * S(t * 1.3)));
+    const hop = w * 4 * Math.abs(S(t * 3)), sw = w * S(t * 3);
+    dad.hand(0, w * (4.5 * S(t * 7) - 3), w * (-4 + Math.abs(S(t * 7)))); dad.head(w * -4); dad.hand(1, 0, 0.8 * sw);
+    mum.body(0, 0, w * S(t * 1.5)); mum.hand(0, 0, 0.8 * sw); mum.hand(1, 2 * sw, -hop * 0.5); mum.head(w * 4 * S(t * 1.5));
+    kid.body(0, -hop, 2.5 * sw); kid.hand(0, 2 * sw, -hop * 0.5); kid.hand(1, 2 * sw, -hop - w * 3);
+  }, (t, w) => { // dig, water, and a shot that drops through the hoop and bounces back
+    const d = t % 1.9, push = w * keys(d, [[0, 0], [0.65, -8], [0.9, 3], [1.4, 1], [1.9, 0]]), lean = w * keys(d, [[0, 0], [0.65, -3], [0.9, 5], [1.9, 0]]), puff = clamp((d - 0.85) / 0.55);
+    move(part.spade, 0.33 * push, 0.94 * push); digger.body(0, 0, lean); digger.hand(0, 0.33 * push, 0.94 * push); digger.hand(1, 0.33 * push, 0.94 * push); digger.head(lean);
+    part.soil.setAttribute('opacity', F(w * (puff > 0 && puff < 1 ? 1 : 0)));
+    [...part.soil.children].forEach((el, n) => move(el, [6, 11, -4][n] * puff, -4 * [11, 8, 9][n] * puff * (1 - puff) + 6 * puff * puff));
+    const tip = w * (3 * S(t * 2.2) - 2);
+    move(part.can, 0, 0, tip, 598, 294); waterer.head(w * -4 + tip * 0.5); waterer.body(0, 0, tip * 0.25); waterer.hand(0, 0, 0); waterer.hand(1, w * 1.5 * S(t * 2.2), 0);
+    part.water.setAttribute('stroke-dashoffset', F(-t * 16)); move(part.sapling, 0, 0, w * 2.4 * S(t * 1.7), 561, 324);
+    const s = t % 3.3, k = shooter.k; let bx, by, inside = false;
+    if (s < 0.95) { const u = s / 0.95; bx = 21 * keys(u, [[0, 0], [0.12, 0], [1, 1]]); by = -82 * u - 380 * u * (1 - u); inside = u > 0.8; }
+    else if (s < 1.42) { const u = (s - 0.95) / 0.47; bx = 21; by = -82 + 60 * u + 90 * u * u; inside = u < 0.35; }
+    else if (s < 2.05) { const u = (s - 1.42) / 0.8; bx = 21 - 21 * u; by = 68 - 4 * 50 * u * (1 - u); }
+    else { bx = keys(s, [[2.05, 4.5], [2.4, 3], [2.8, 0]]); by = keys(s, [[2.05, 34], [2.4, 42], [2.8, 0]]); }
+    move(part.ball, w * bx, w * by, w * s * 200 * (s < 2.05 ? 1 : 0), 685, 254);
+    if (inside !== (part.ball.nextElementSibling === part.ring)) part.ring[inside ? 'before' : 'after'](part.ball);
+    const swish = w * keys(s, [[0, 0], [0.9, 0], [1.05, 1], [1.2, -0.4], [1.4, 0]]);
+    part.net.setAttribute('transform', `translate(0 ${F(178 * -0.28 * swish)}) scale(1 ${(1 + 0.28 * swish).toFixed(2)})`);
+    const air = 1 - w * (1 - keys(s, [[0, 1], [0.3, 0], [2.45, 0], [2.8, 1]])), low = w * keys(s, [[0.2, 0], [0.38, 4], [0.65, 0], [2.05, 0], [2.4, 6], [2.62, 0]]);
+    shooter.body(0, 9 * (1 - air) + low); shooter.foot(0, 0, 2 * (1 - air) - low / k, 1); shooter.foot(1, 0, -3 * (1 - air) - low / k, 1);
+    const hx = keys(s, [[0, 0], [0.2, 2], [0.6, 3], [1.7, 1], [2.05, 4.5], [2.4, 3], [2.8, 0]]), hy = keys(s, [[0, 0], [0.2, -3], [0.6, 32], [1.7, 30], [2.05, 34], [2.4, 42], [2.8, 0]]);
+    shooter.hand(0, w * hx, w * hy); shooter.hand(1, w * hx, w * hy); shooter.head(w * keys(s, [[0, -10], [0.9, -16], [1.5, 6], [2.05, 8], [2.7, -10], [3.3, -10]]));
+  }, (t, w) => { // the flag flies, a page turns, two hands go up
+    const a = w * 3.8 * S(t * 5), b = w * 3.8 * S(t * 5 - 1.5), c = w * 3.8 * S(t * 5 - 3);
+    part.flag.setAttribute('d', `M1001.5 84Q1010 ${F(81 + a)} 1017 ${F(85 + b)}T${F(1032 - w + w * S(t * 5 - 2))} ${F(86 + c)}V${F(99 + c)}Q1024 ${F(101 + 2 * b - a)} 1017 ${F(98 + b)}T1001.5 98Z`);
+    const p = clamp((t % 2.4) / 0.75), q = Math.cos(Math.PI * p * p * (3 - 2 * p));
+    part.page.setAttribute('opacity', p < 1 && w > 0.3 ? 1 : 0); part.page.setAttribute('transform', `translate(948 ${F(-7 * Math.sqrt(1 - q * q))}) scale(${q.toFixed(3)} 1) translate(-948 0)`);
+    reader.head(w * (5 + 5 * S(t * 2.6))); reader.body(0, 0, w * S(t * 1.3)); reader.hand(0, 0, 0); reader.hand(1, 0, 0);
+    const hop = w * 5 * Math.max(0, S(t * 5)), jump = w * 5 * Math.max(0, S(t * 5 + 2.4));
+    pupil.body(0, -hop); pupil.hand(0, w * (-3 + 2.5 * S(t * 9)), w * -20 - hop); pupil.hand(1, w * 2, -hop - w * 2 * Math.abs(S(t * 5))); pupil.head(w * 5 * S(t * 2.5));
+    friend.body(0, -jump, w * 2 * S(t * 2.5)); friend.hand(0, w * -4, -jump * 1.6 - w * 4); friend.hand(1, w * 4, -jump * 1.6 - w * 4); friend.head(w * -5 * S(t * 2.5 + 1));
+  }, (t, w) => { // a warm handshake, and a box full of good will
+    const s = t % 2.8, shake = w * 5 * S(s * 11) * keys(s, [[0, 0], [0.2, 1], [1.4, 1], [1.8, 0], [2.8, 0]]), nod = w * keys(s, [[0, 0], [0.4, 6], [0.8, 0], [1.2, 6], [1.7, 0], [2.8, 0]]);
+    move(part.clasp, 0, shake); host.body(0, 0, nod * 0.35); guest.body(0, 0, nod * -0.35); host.hand(1, 0, shake); guest.hand(0, 0, shake); host.head(nod); guest.head(-nod); host.hand(0, w * -S(t * 2), 0); guest.hand(1, w * S(t * 2), 0);
+    const up = w * (-3 - 3 * S(t * 3));
+    move(part.box, 0, up); giver.body(0, w * -0.5 * (1 + S(t * 3))); giver.hand(0, 0, up); giver.hand(1, 0, up); giver.head(w * 5 * S(t * 1.5));
+    part.hearts.setAttribute('opacity', w.toFixed(2));
+    [...part.hearts.children].forEach((el, n) => { const u = (t / 2.6 + n / 3) % 1; el.setAttribute('transform', `translate(${F(1470 + 9 * S(u * 6 + n * 2) + [-6, 5, 0][n])} ${F(282 - 74 * u)}) scale(${(0.5 + 0.6 * u).toFixed(2)}) translate(-1470 -277)`); el.setAttribute('opacity', F(Math.min(1, 5 * u, 2.6 * (1 - u)))); });
+  }][which];
+  let want = 0, much = 0, t = 0, before = 0, busy = false;
+  const beat = (now) => {
+    const dt = Math.min(50, now - before) / 1000;
+    before = now; t += dt; much += (want - much) * (1 - Math.exp(-dt / 0.16));
+    if (!want && much < 0.01) { much = 0; busy = false; }
+    scene(t, much);
+    if (busy) requestAnimationFrame(beat); else t = 0;
+  };
+  const play = (on) => { want = on ? 1 : 0; if (on && !busy) { busy = true; before = performance.now(); requestAnimationFrame(beat); } };
+  link.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') play(true); });
+  link.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') play(false); });
+  link.addEventListener('focus', () => { if (link.matches(':focus-visible')) play(true); });
+  link.addEventListener('blur', () => play(false));
+  if (matchMedia('(hover: none)').matches && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => play(e.isIntersecting), { rootMargin: '-18% 0px -18% 0px', threshold: 0.6 }).observe(pic); // fingers cannot hover: the picture on screen moves
+});
+
 const map = chart(document.querySelector('.map'));
 if (calm.matches || !('IntersectionObserver' in window)) { // no motion: the finished map, still
   const still = () => { map.size(); map.draw(1, 0); };
