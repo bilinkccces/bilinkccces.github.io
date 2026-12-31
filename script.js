@@ -196,15 +196,41 @@ const swap = (change) => { if (!calm.matches && document.startViewTransition) do
 const sheet = document.querySelector('.sheet');
 let shown = 0;
 // On a phone the programs are a row to swipe through; the dots under it show which one is in front
-const row = document.querySelector('.cards'), pips = [...$$('.pips i')];
+const row = document.querySelector('.cards'), pips = [...$$('.pips i')], arrows = [...$$('.pips button')];
+let front = 0;
 const spotOf = (n) => row.children[n].offsetLeft - row.children[0].offsetLeft;
 const pip = () => {
   const end = row.scrollWidth - row.clientWidth, at = row.scrollLeft;
   const n = end > 4 && at > end - 4 ? pips.length - 1 : pips.reduce((best, _, i) => (Math.abs(spotOf(i) - at) < Math.abs(spotOf(best) - at) ? i : best), 0);
+  front = n;
   pips.forEach((el, i) => el.classList.toggle('here', i === n));
+  arrows.forEach((el) => { el.disabled = !pips[n + +el.dataset.step]; });
 };
 row.addEventListener('scroll', pip, { passive: true });
+addEventListener('resize', pip);
 pip();
+const bring = (n) => row.scrollTo({ left: spotOf(Math.max(0, Math.min(pips.length - 1, n))), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+arrows.forEach((el) => el.addEventListener('click', () => bring(front + +el.dataset.step)));
+pips.forEach((el, i) => el.addEventListener('click', () => bring(i)));
+// A mouse can pull the row along too; letting go moves on to the next card that way
+let pull = null, pulled = false;
+row.addEventListener('pointerdown', (e) => { pulled = false; if (e.pointerType === 'mouse' && e.button === 0 && row.scrollWidth > row.clientWidth + 4) pull = [e.clientX, row.scrollLeft, front]; });
+addEventListener('pointermove', (e) => {
+  if (!pull) return;
+  const dx = e.clientX - pull[0];
+  if (!pulled && Math.abs(dx) < 6) return;
+  pulled = true; row.classList.add('held'); row.scrollLeft = pull[1] - dx;
+});
+const letGo = (e) => {
+  if (!pull) return;
+  const dx = e.clientX - pull[0], from = pull[2];
+  pull = null;
+  if (!pulled) return;
+  bring(Math.abs(dx) > 40 && front === from ? from - Math.sign(dx) : front);
+  setTimeout(() => row.classList.remove('held'), 450);
+};
+addEventListener('pointerup', letGo); addEventListener('pointercancel', letGo);
+row.addEventListener('click', (e) => { if (pulled) { pulled = false; e.preventDefault(); e.stopPropagation(); } }, true);
 function openSheet(n) {
   const all = [...$$('.cards article')], one = all[shown = (n + all.length) % all.length], get = (s) => sheet.querySelector(s), title = one.querySelector('h3').textContent;
   const art = one.querySelector('.art').cloneNode(true);
@@ -504,6 +530,8 @@ function locate() {
 }
 addEventListener('scroll', locate, { passive: true });
 addEventListener('resize', locate);
+let sizing = 0;
+addEventListener('resize', () => { document.documentElement.classList.add('sized'); clearTimeout(sizing); sizing = setTimeout(() => document.documentElement.classList.remove('sized'), 250); });
 locate();
 
 // The panorama: `focus` is the place being looked at for a progress of 0 to 1, so every province can be reached, the first and last too
