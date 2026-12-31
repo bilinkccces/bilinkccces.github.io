@@ -266,9 +266,10 @@ footer { background: var(--foot); color: #fff; }
 @media (max-height: 520px) and (orientation: landscape) {
   .hero { height: max(400px, 100svh); min-height: 0; } .hero .in { padding-top: calc(var(--hd) + 18px); } .hero h1 { font-size: 40px; } .hero p { margin-top: 10px; } .go { margin-top: 16px; }
   .frame { min-height: 0; } .frame > h3 { top: 14px; max-width: 34%; font-size: 20px; } .kinds, .tell .tags { display: none; } .tell { bottom: 14px; } .tell .key { flex-direction: column; gap: 6px; }
+  .at { top: 92px; padding: 5px 12px 6px; opacity: 0; } .at b { font-size: 18px; } .trip .at.north { top: 92px; }
   .sheet[open] { flex-direction: row; } .sheet { width: 100%; max-height: 96svh; } .sheet figure { flex: 0 0 38%; height: auto; } .sheet .body { padding-top: 22px; padding-bottom: 18px; } .sheet h2 { font-size: 24px; } .sheet .body > p { margin-top: 10px; } .sheet .deed { padding-top: 14px; }
 }
-@media (max-width: 640px) and (max-height: 620px) { .sheet figure { height: 120px; } }
+@media (max-width: 640px) and (max-height: 620px) and (orientation: portrait) { .sheet figure { height: 120px; } }
 /* motion: added by script.js only when the visitor has not asked for less of it */
 .motion .hero .layer, .motion .hero .in, .motion .stage.on .trip { will-change: transform; }
 /* while the window changes size, let the browser redraw the picture at its new size instead of stretching the old one */

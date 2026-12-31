@@ -251,7 +251,7 @@ const said = (one) => { // the words of one program
 const even = () => {
   const all = [...$$('.cards article')], body = sheet.querySelector('.body');
   sheet.style.height = ''; sheet.classList.add('gauge');
-  const tall = Math.max(...all.map((one) => { said(one); return body.offsetHeight; }));
+  const tall = Math.max(...all.map((one) => { said(one); return Math.ceil(body.getBoundingClientRect().height) + 1; }));
   sheet.classList.remove('gauge');
   const figure = sheet.querySelector('figure'), stacked = getComputedStyle(sheet).flexDirection === 'column';
   sheet.style.height = `${Math.ceil(stacked ? tall + figure.offsetHeight : Math.max(460, tall))}px`;
@@ -566,7 +566,7 @@ function chart(box) {
     // straight down on the map, so the country keeps its true shape; tall screens centre it, wide ones leave the left for the words
     const phone = W < 641, tall = W < H * 1.15, e = ease(0, 0.8, lift), s = 1, D = 9;
     const wide = tall ? Math.min(W * 0.178, H * 0.15) : Math.min(W * 0.12, H * 0.203), zoom = wide * Math.exp(Math.log(phone ? 4.2 : 4.6) * (1 - e));
-    const tx = mix(hx, 0.28, e), ty = mix(hy, -0.36, e), ox = mix(W * 0.5, tall ? W * 0.5 : Math.max(W * 0.5, W - 2.78 * wide - W * 0.045), e), oy = H * mix(0.52, tall ? 0.48 : 0.5, e);
+    const tx = mix(hx, 0.28, e), ty = mix(hy, -0.36, e), ox = mix(W * 0.5, tall ? W * 0.5 : Math.max(W * 0.5, W - 2.78 * wide - W * 0.045), e), oy = H * mix(0.52, phone ? 0.53 : tall ? 0.48 : 0.5, e);
     const see = (x, y, h) => { const u = x - tx, v = y - ty, k = D / (D - h * 0.2); return [ox + u * k * zoom, oy + (v - h * 0.6) * k * zoom, k]; };
     ctx.clearRect(0, 0, W, H);
     // land: dots brighten as a ring from BiLink passes, and stay brighter around each community
