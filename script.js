@@ -789,6 +789,7 @@ if (!calm.matches && 'IntersectionObserver' in window) {
   const grow = one('.grow'), frame = one('.frame');
   const mouse = matchMedia('(hover: hover) and (pointer: fine)');
   let flow = -1, beat = 0, pulling = false; // with a mouse the panorama glides after the scroll; fingers bring their own momentum
+  let lead = 0, tail = 0; // with a mouse the panorama rests at both ends before the page moves on
   let travel = 0, scale = 1, queued = false, lift = 0, looping = false, sight = view();
   pan.removeAttribute('tabindex');
 
@@ -813,7 +814,8 @@ if (!calm.matches && 'IntersectionObserver' in window) {
   function measure() {
     travel = Math.max(0, trip.offsetWidth - stage.offsetWidth);
     scale = trip.offsetWidth / 4400 || 1;
-    strip.style.height = `${stage.offsetHeight + Math.min(travel * 0.75, innerHeight * 2.4)}px`;
+    [lead, tail] = mouse.matches ? [Math.round(innerHeight * 0.16), Math.round(innerHeight * 0.3)] : [0, 0];
+    strip.style.height = `${stage.offsetHeight + lead + tail + Math.min(travel * 0.75, innerHeight * (mouse.matches ? 3 : 2.4))}px`;
     grow.style.height = `${frame.offsetHeight + innerHeight * 1.1}px`;
     map.size();
     sight = view();
@@ -834,7 +836,7 @@ if (!calm.matches && 'IntersectionObserver' in window) {
     }
     const box = strip.getBoundingClientRect();
     if (box.top < vh && box.bottom > 0) {
-      const want = clamp((stage.getBoundingClientRect().top - box.top) / Math.max(1, box.height - stage.offsetHeight)), now = performance.now();
+      const want = clamp((stage.getBoundingClientRect().top - box.top - lead) / Math.max(1, box.height - stage.offsetHeight - lead - tail)), now = performance.now();
       flow = !mouse.matches || flow < 0 ? want : flow + (want - flow) * (1 - Math.exp(-Math.min(50, now - beat) / (pulling ? 45 : 240)));
       if (Math.abs(want - flow) * travel < 0.3) flow = want;
       beat = now;
@@ -877,27 +879,63 @@ if (!calm.matches && 'IntersectionObserver' in window) {
 
   // A light pull towards the start of a chapter once scrolling stops. It never acts inside the two scenes that follow the scroll.
   let last = scrollY, way = 0, wait = 0, held = false, gliding = false;
+  const ends = () => { const first = strip.getBoundingClientRect().top + scrollY - bar.offsetHeight; return [first, first + strip.offsetHeight - stage.offsetHeight]; }; // where the panorama locks and lets go
   ride = (n) => { // scroll the page to the moment that shows this province
-    gliding = true;
-    const top = strip.getBoundingClientRect().top + scrollY - bar.offsetHeight;
-    scrollTo({ top: Math.round(top + sight.progress(halts[n]) * (strip.offsetHeight - stage.offsetHeight)), behavior: 'smooth' });
+    letBe(); gliding = true;
+    const [first, end] = ends(), spot = sight.progress(halts[n]);
+    scrollTo({ top: Math.round(n === 0 && spot === 0 ? first : first + lead + spot * (end - first - lead - tail)), behavior: 'smooth' });
   };
   // The panorama can also be moved sideways: two fingers on a trackpad, or a drag with the mouse that runs on and slows down
   let hand = null, run = 0, exact = -1; // exact: the page keeps whole pixels only, slow moves need the rest
   const halted = () => { cancelAnimationFrame(run); run = 0; if (!hand) pulling = false; };
   const shift = (px) => { // px of the picture, forwards when positive; false once there is nothing left on that side
-    const first = strip.getBoundingClientRect().top + scrollY - bar.offsetHeight, length = strip.offsetHeight - stage.offsetHeight, y = Math.abs(scrollY - exact) < 1.01 ? exact : scrollY;
+    letBe();
+    const [top, end] = ends(), first = top + lead, length = end - top - lead - tail, y = Math.abs(scrollY - exact) < 1.01 ? exact : scrollY;
     const to = px > 0 ? Math.max(y, Math.min(first + length, y + px * length / travel)) : Math.min(y, Math.max(first, y + px * length / travel));
     if (Math.abs(to - y) < 0.01) return false;
     exact = to;
     scrollTo({ top: to, behavior: 'instant' });
     return true;
   };
-  stage.addEventListener('wheel', (e) => {
-    const x = e.deltaX || (e.shiftKey ? e.deltaY : 0);
-    if (e.ctrlKey || Math.abs(x) <= Math.abs(e.shiftKey ? 0 : e.deltaY)) return;
+  // The wheel around the panorama: however hard the push, it comes to rest inside the scene. The page only moves on with a new push from the edge.
+  let goal = -1, seat = 0, tick = 0, then = 0; // goal: where the page is heading, seat: where it is, to the fraction
+  const letBe = () => { cancelAnimationFrame(tick); tick = 0; goal = -1; };
+  const roll = (now) => {
+    if (Math.abs(scrollY - seat) > 3) { letBe(); return; } // someone else moved the page
+    seat += (goal - seat) * (1 - Math.exp(-Math.min(50, Math.max(4, now - then)) / 75));
+    then = now;
+    if (Math.abs(goal - seat) < 0.5) seat = goal;
+    scrollTo({ top: seat, behavior: 'instant' });
+    if (seat === goal) letBe(); else tick = requestAnimationFrame(roll);
+  };
+  let wheeled = -1e4, usual = 0, axis = '', mine = false, free = false, stuck = 0, push = 0;
+  addEventListener('wheel', (e) => {
+    if (!mouse.matches || e.ctrlKey || sheet.open) return;
+    const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1, dx = (e.deltaX || (e.shiftKey ? e.deltaY : 0)) * unit, dy = e.shiftKey ? 0 : e.deltaY * unit;
+    const now = performance.now(), size = Math.abs(dy), [first, end] = ends(), y = goal < 0 ? scrollY : goal;
+    const atEdge = dy > 0 ? y >= end - 1 : y <= first + 1, within = y >= first - 1 && y <= end + 1;
+    if (now - wheeled > 200) { // a new push, not the tail of the last one
+      axis = Math.abs(dx) > size ? 'x' : 'y'; usual = 0; stuck = 0;
+      mine = e.cancelable && y > first - innerHeight * 1.3 && y < end + innerHeight * 1.3; free = within && atEdge;
+    }
+    wheeled = now;
+    if (axis === 'x') { if (e.cancelable && stage.contains(e.target)) { e.preventDefault(); if (dx) shift(dx); } return; }
+    if (!mine || !e.cancelable) return;
     e.preventDefault();
-    shift(x * (e.deltaMode === 1 ? 32 : 1));
+    if (!dy) return;
+    if (!free && within && atEdge) { // held at the edge; pushing on, or pushing again, lets go
+      if (!stuck) { stuck = now; push = 0; }
+      if (now - stuck > 350 && size > 2.2 * usual + 14) free = true;
+      if (now - stuck > 500 && size > 6 && size >= usual * 0.97) push += size;
+      if (push > 320) free = true;
+    }
+    usual = usual * 0.7 + size * 0.3;
+    let to = y + Math.sign(dy) * (size > 60 ? 60 + (size - 60) * 0.5 : size);
+    if (!free) to = dy > 0 && y <= end + 1 ? Math.min(to, end) : dy < 0 && y >= first - 1 ? Math.max(to, first) : to;
+    to = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, to));
+    if (Math.abs(to - scrollY) < 0.5 && goal < 0) return;
+    if (goal < 0) { seat = scrollY; then = now; tick = requestAnimationFrame(roll); }
+    goal = to;
   }, { passive: false });
   stage.addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'mouse' || e.button || e.target.closest('a, button')) return;
@@ -928,8 +966,8 @@ if (!calm.matches && 'IntersectionObserver' in window) {
     if (Math.abs(pace) > 0.05) run = requestAnimationFrame(coast); else pulling = false;
   };
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((k) => stage.addEventListener(k, drop));
-  ['wheel', 'keydown', 'pointerdown'].forEach((k) => addEventListener(k, (e) => { if (!hand || e.type !== 'pointerdown') halted(); }, { passive: true }));
-  document.addEventListener('click', (e) => { if (e.target.closest('a[href^="#"]')) gliding = true; }); // a jump lands where it was sent
+  ['wheel', 'keydown', 'pointerdown'].forEach((k) => addEventListener(k, (e) => { if (!hand || e.type !== 'pointerdown') halted(); if (e.type !== 'wheel') letBe(); }, { passive: true }));
+  document.addEventListener('click', (e) => { if (e.target.closest('a[href^="#"]')) { letBe(); gliding = true; } }); // a jump lands where it was sent
   const chapters = () => { // [position, reach ahead, reach behind], in screens
     const y = scrollY, up = (el) => el.getBoundingClientRect().top + y - bar.offsetHeight, end = (el) => el.getBoundingClientRect().bottom + y - innerHeight;
     return [[0, 0.3, 0.12], [up(one('.about')) + parseFloat(getComputedStyle(one('.about')).paddingTop) - 44, 0.3, 0.12], [up(grow), 0.3, 0, 'in'], [end(grow), 0, 0.3, 'out'], [up(one('.prog')), 0.45, 0.12], [up(strip), 0.45, 0, 'in'], [end(strip), 0, 0.5, 'out'], [up(one('.join')), 0.55, 0.1]];
@@ -937,10 +975,12 @@ if (!calm.matches && 'IntersectionObserver' in window) {
   const settle = () => {
     if (gliding) { gliding = false; way = 0; return; }
     if (held || !way) return;
+    if (goal >= 0 || performance.now() - wheeled < 240) { wait = setTimeout(settle, 120); return; } // still being scrolled
     const y = scrollY, vh = innerHeight;
     const pick = chapters().map(([at, ahead, behind, kind]) => {
       const gap = (at - y) * way / vh; // positive: still ahead of us
       if (way < 0 && kind) [ahead, behind] = kind === 'out' ? [0.55, 0] : [0, 0.5];
+      if (kind && mouse.matches) behind = Math.min(behind, 0.12); // leaving a scene on purpose is not pulled back
       return Math.abs(gap) < 0.006 ? [-1, at] : gap > 0 && gap <= ahead ? [gap, at] : gap < 0 && -gap <= behind ? [-gap + 0.2, at] : null;
     }).filter(Boolean).sort((a, b) => a[0] - b[0])[0];
     way = 0;
