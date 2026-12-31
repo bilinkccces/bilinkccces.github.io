@@ -781,12 +781,13 @@ if (!calm.matches && 'IntersectionObserver' in window) {
     scrollTo({ top: Math.round(top + sight.progress(halts[n]) * (strip.offsetHeight - stage.offsetHeight)), behavior: 'smooth' });
   };
   // The panorama can also be moved sideways: two fingers on a trackpad, or a drag with the mouse that runs on and slows down
-  let hand = null, run = 0;
+  let hand = null, run = 0, exact = -1; // exact: the page keeps whole pixels only, slow moves need the rest
   const halted = () => { cancelAnimationFrame(run); run = 0; if (!hand) pulling = false; };
   const shift = (px) => { // px of the picture, forwards when positive; false once there is nothing left on that side
-    const first = strip.getBoundingClientRect().top + scrollY - bar.offsetHeight, length = strip.offsetHeight - stage.offsetHeight, y = scrollY;
+    const first = strip.getBoundingClientRect().top + scrollY - bar.offsetHeight, length = strip.offsetHeight - stage.offsetHeight, y = Math.abs(scrollY - exact) < 1.01 ? exact : scrollY;
     const to = px > 0 ? Math.max(y, Math.min(first + length, y + px * length / travel)) : Math.min(y, Math.max(first, y + px * length / travel));
     if (Math.abs(to - y) < 0.01) return false;
+    exact = to;
     scrollTo({ top: to, behavior: 'instant' });
     return true;
   };
