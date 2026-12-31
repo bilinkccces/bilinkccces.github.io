@@ -437,6 +437,59 @@ window.wxReady = true;
 lookOutside();
 setInterval(() => { if (!document.hidden) lookOutside(); }, 15 * 60000);
 
+// Northern lights over the panorama: three curtains drawn by the graphics card, green below and violet above
+function northern(stage) {
+  const box = stage.querySelector('.aurora'), gl = box && box.getContext('webgl', { alpha: true, antialias: false, depth: false });
+  if (!gl) return;
+  const part = (kind, text) => { const s = gl.createShader(kind); gl.shaderSource(s, text); gl.compileShader(s); return s; };
+  const kit = gl.createProgram();
+  gl.attachShader(kit, part(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+  gl.attachShader(kit, part(gl.FRAGMENT_SHADER, `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform float t; uniform vec2 size;
+float hash(float n){return fract(sin(n*12.9898)*4375.85);}
+float soft(float x){float i=floor(x),f=fract(x);f=f*f*f*(f*(f*6.-15.)+10.);return mix(hash(i),hash(i+1.),f);}
+void main(){
+  vec2 p=gl_FragCoord.xy/size; float x=p.x*10.5; vec3 c=vec3(0.);
+  for(int i=0;i<3;i++){
+    float k=float(i), q=x+.35*sin(x*.8+t*.06+k*2.1)+.12*sin(x*2.1-t*.09+k);
+    float foot=.12+.13*k+.09*sin(x*.9+t*.05+k*1.7)+.04*sin(x*2.6-t*.08+k*3.);
+    float d=p.y-foot;
+    float rays=.42+.4*soft(q*9.+t*(.16+.05*k)+k*17.)+.18*soft(q*23.-t*.21+k*31.);
+    float patch_=smoothstep(.3,.72,soft(q*.62+k*7.3+t*.025));
+    float tall=.2+.12*soft(q*2.4-t*.07+k*9.);
+    float body=smoothstep(-.02,.07,d)*exp(-max(d,0.)/tall);
+    vec3 tint=mix(vec3(.30,.90,.66),vec3(.38,.62,1.),smoothstep(.02,.16,d));
+    tint=mix(tint,vec3(.66,.34,.98),smoothstep(.1,.34,d));
+    if(i==1) tint=mix(tint,vec3(.72,.36,.95),.45);
+    c+=tint*body*rays*patch_*.85;
+  }
+  c*=smoothstep(1.,.72,p.y); c=c/(1.+.35*c); gl_FragColor=vec4(c,clamp(max(c.r,max(c.g,c.b)),0.,1.));
+}`));
+  gl.linkProgram(kit);
+  if (!gl.getProgramParameter(kit, gl.LINK_STATUS)) return;
+  gl.useProgram(kit);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const a = gl.getAttribLocation(kit, 'a'), clock = gl.getUniformLocation(kit, 't');
+  gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  gl.uniform2f(gl.getUniformLocation(kit, 'size'), box.width, box.height);
+  let seen = false, busy = false;
+  const paint = (now) => {
+    busy = seen && document.documentElement.dataset.sky !== 'day';
+    if (!busy) return;
+    gl.uniform1f(clock, 40 + (now / 1000) % 3600); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    requestAnimationFrame(paint);
+  };
+  const wake = () => { if (seen && !busy) { busy = true; requestAnimationFrame(paint); } };
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(stage);
+  new MutationObserver(wake).observe(document.documentElement, { attributeFilter: ['data-sky'] });
+}
+
 // Motion: layers at different depths move at different speeds as the page scrolls
 // The community map. `lift` moves the camera: 0 hangs right above Greater Vancouver, 1 looks across the whole country.
 const clamp = (n) => Math.min(1, Math.max(0, n));
@@ -450,7 +503,8 @@ function chart(box) {
   const towns = M.towns.map(([x, y]) => { const d = Math.hypot(x - hx, y - hy); return { x, y, d, from: 0.16 + 0.42 * d / far }; });
   const dots = [];
   M.rows.split(';').forEach((row, j) => { const n = row ? row.split(',') : []; for (let i = 0; i < n.length; i += 2) for (let q = 0; q < parseInt(n[i + 1], 36); q += 1) { const x = M.x + (parseInt(n[i], 36) + q + (j % 2) / 2) * M.s, y = M.y + j * M.s * 0.866; dots.push([x, y, Math.hypot(x - hx, y - hy), Math.min(...towns.map((t) => Math.hypot(x - t.x, y - t.y)))]); } });
-  const tours = [[1, 6], [7, 2], [4, 0], [3, 5], [6, 1], [0, 7], [5, 3], [2, 4]]; // someone in one community, an organization in another
+  orgs[orgs.length - 1].classList.add('edge');
+  const tours = [2, 7, 0, 9, 4, 11, 6, 1, 8, 3, 10, 5].map((to) => [(to + 5) % 12, to]); // someone in one community, an organization in another
   let W = 0, H = 0, ink = null, sky = '', pick = -1, since = 0, told = -1;
   const api = { size: null, draw: null, changed() {} };
   const choose = (n) => { if (n === pick) return; pick = n; since = 0; box.classList.toggle('picked', n >= 0); api.changed(); };
@@ -487,7 +541,7 @@ function chart(box) {
       const dim = pick < 0 || i === pick || i === from ? 1 : 0.18, bold = i === pick ? 1.6 : 1;
       ctx.strokeStyle = ink.near; ctx.globalAlpha = 0.16 * dim; ctx.lineWidth = 3; line([a, see(mix(hx, t.x, go), mix(hy, t.y, go), 0)]);
       ctx.strokeStyle = g; ctx.globalAlpha = 0.13 * dim; ctx.lineWidth = 7 * bold; line(pts); ctx.globalAlpha = 0.9 * dim; ctx.lineWidth = (phone ? 1.4 : 2) * bold; line(pts);
-      const wide2 = Math.max(1, (phone ? 27 : W < 961 ? 40 : 47) / (0.2 * zoom)); // people stand clear of the organization at any size
+      const wide2 = Math.max(1, (phone ? 22 : W < 961 ? 40 : 47) / (0.2 * zoom)); // people stand clear of the organization at any size
       M.folk.forEach(([fx, fy], n) => { const f = see(t.x + fx * wide2 * lands[i], t.y + fy * wide2 * lands[i], 0), el = ones[i * M.folk.length + n]; ctx.strokeStyle = ink.near; ctx.globalAlpha = 0.8 * lands[i] * dim; ctx.lineWidth = 1.3; line([b, f]); el.style.transform = `translate(${f[0].toFixed(1)}px, ${f[1].toFixed(1)}px) scale(${(f[2] * lands[i]).toFixed(3)})`; });
       orgs[i].style.transform = `translate(${b[0].toFixed(1)}px, ${b[1].toFixed(1)}px) scale(${(b[2] * lands[i]).toFixed(3)})`;
     });
@@ -657,6 +711,8 @@ if (!calm.matches && 'IntersectionObserver' in window) {
   addEventListener('resize', measure);
   addEventListener('load', measure);
   measure();
+
+  northern(stage);
 
   // Small animations run only while their picture is on screen; blocks rise in once
   const live = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('on', e.isIntersecting)), { threshold: 0.05 });
