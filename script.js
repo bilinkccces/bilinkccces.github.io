@@ -231,20 +231,36 @@ const letGo = (e) => {
 };
 addEventListener('pointerup', letGo); addEventListener('pointercancel', letGo);
 row.addEventListener('click', (e) => { if (pulled) { pulled = false; e.preventDefault(); e.stopPropagation(); } }, true);
+const said = (one) => { // the words of one program
+  const get = (s) => sheet.querySelector(s);
+  get('h2').textContent = one.querySelector('h3').textContent;
+  get('.body > p').innerHTML = one.querySelector('[hidden]').innerHTML;
+  get('.tags').innerHTML = one.querySelector('.tags').innerHTML;
+};
+// Every program opens at the same size: the one that the longest text needs, in this language and at this width
+const even = () => {
+  const all = [...$$('.cards article')], body = sheet.querySelector('.body');
+  sheet.style.height = ''; sheet.classList.add('gauge');
+  const tall = Math.max(...all.map((one) => { said(one); return body.offsetHeight; }));
+  sheet.classList.remove('gauge');
+  const figure = sheet.querySelector('figure'), stacked = getComputedStyle(sheet).flexDirection === 'column';
+  sheet.style.height = `${Math.ceil(stacked ? tall + figure.offsetHeight : Math.max(460, tall))}px`;
+  said(all[shown]);
+};
+addEventListener('resize', () => { if (sheet.open) even(); });
 function openSheet(n) {
   const all = [...$$('.cards article')], one = all[shown = (n + all.length) % all.length], get = (s) => sheet.querySelector(s), title = one.querySelector('h3').textContent;
   const art = one.querySelector('.art').cloneNode(true);
   art.querySelectorAll('[transform]').forEach((g) => { if (g.dataset.x || g.dataset.y) g.style.transform = 'none'; });
   get('figure').className = ''; get('figure').replaceChildren(art);
-  get('h2').textContent = title;
-  get('.body > p').innerHTML = one.querySelector('[hidden]').innerHTML;
-  get('.tags').innerHTML = one.querySelector('.tags').innerHTML;
+  said(one);
   get('.turn span').textContent = `${shown + 1} / ${all.length}`;
   get('.btn').href = `${get('.btn').href.split('?')[0]}?subject=${encodeURIComponent(`BiLink | ${title}`)}`;
   if (!sheet.open) {
     const root = document.documentElement;
     root.style.paddingRight = `${Math.max(0, innerWidth - root.clientWidth)}px`; root.style.overflow = 'hidden';
     sheet.showModal();
+    even();
     get('h2').focus();
   }
   get('.body').scrollTop = 0;
