@@ -24,6 +24,7 @@ const COPY = {
   'wx.storm': ['Thunderstorm', '雷雨', '雷雨', 'Orage'],
   'wx.near': ['Near you', '您附近', '您附近', 'Près de vous'],
   'wx.locate': ['Use my exact location', '使用我的准确位置', '使用我的準確位置', 'Utiliser ma position exacte'],
+  'wx.off': ['No location yet. Allow it for this site in your browser settings.', '没有取得位置，请在浏览器设置里允许本站使用定位。', '沒有取得位置，請在瀏覽器設定裡允許本站使用定位。', 'Position introuvable. Autorisez-la pour ce site dans les réglages du navigateur.'],
   'wx.credit': ['Weather data: Open-Meteo', '天气数据：Open-Meteo', '天氣資料：Open-Meteo', 'Météo : Open-Meteo'],
   'nav.up': ['Back to top', '回到顶部', '回到頂部', 'Retour en haut'],
   'map.prev': ['Previous province or territory', '上一个省或地区', '上一個省或地區', 'Province ou territoire précédent'],
@@ -195,6 +196,15 @@ const swap = (change) => { if (!calm.matches && document.startViewTransition) do
 // A program opens in a window with its picture, the full text and a way to write about it
 const sheet = document.querySelector('.sheet');
 let shown = 0;
+// A phone's address bar comes and goes while scrolling: only a real change of size counts
+const resized = (fn) => {
+  let w = innerWidth, h = innerHeight;
+  const touch = matchMedia('(pointer: coarse)');
+  addEventListener('resize', () => {
+    if (touch.matches && innerWidth === w && Math.abs(innerHeight - h) < 160) return;
+    w = innerWidth; h = innerHeight; fn();
+  });
+};
 // On a phone the programs are a row to swipe through; the dots under it show which one is in front
 const row = document.querySelector('.cards'), pips = [...$$('.pips i')], arrows = [...$$('.pips button')];
 let front = 0;
@@ -231,20 +241,38 @@ const letGo = (e) => {
 };
 addEventListener('pointerup', letGo); addEventListener('pointercancel', letGo);
 row.addEventListener('click', (e) => { if (pulled) { pulled = false; e.preventDefault(); e.stopPropagation(); } }, true);
+const said = (one) => { // the words of one program
+  const get = (s) => sheet.querySelector(s);
+  get('h2').textContent = one.querySelector('h3').textContent;
+  get('.body > p').innerHTML = one.querySelector('[hidden]').innerHTML;
+  get('.tags').innerHTML = one.querySelector('.tags').innerHTML;
+};
+// Every program opens at the same size: the one that the longest text needs, in this language and at this width
+const even = () => {
+  const all = [...$$('.cards article')], body = sheet.querySelector('.body');
+  sheet.style.height = ''; sheet.classList.add('gauge');
+  const tall = Math.max(...all.map((one) => { said(one); return body.offsetHeight + 2; })); // 2: a rounded-down height would bring a scrollbar
+  sheet.classList.remove('gauge');
+  const figure = sheet.querySelector('figure'), stacked = getComputedStyle(sheet).flexDirection === 'column';
+  sheet.style.height = `${Math.ceil(stacked ? tall + figure.offsetHeight : Math.max(460, tall))}px`;
+  said(all[shown]);
+};
+const again = () => { if (sheet.open) even(); };
+resized(again);
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', again); // a font that arrives late changes the lines
 function openSheet(n) {
   const all = [...$$('.cards article')], one = all[shown = (n + all.length) % all.length], get = (s) => sheet.querySelector(s), title = one.querySelector('h3').textContent;
   const art = one.querySelector('.art').cloneNode(true);
   art.querySelectorAll('[transform]').forEach((g) => { if (g.dataset.x || g.dataset.y) g.style.transform = 'none'; });
   get('figure').className = ''; get('figure').replaceChildren(art);
-  get('h2').textContent = title;
-  get('.body > p').innerHTML = one.querySelector('[hidden]').innerHTML;
-  get('.tags').innerHTML = one.querySelector('.tags').innerHTML;
+  said(one);
   get('.turn span').textContent = `${shown + 1} / ${all.length}`;
   get('.btn').href = `${get('.btn').href.split('?')[0]}?subject=${encodeURIComponent(`BiLink | ${title}`)}`;
   if (!sheet.open) {
     const root = document.documentElement;
     root.style.paddingRight = `${Math.max(0, innerWidth - root.clientWidth)}px`; root.style.overflow = 'hidden';
     sheet.showModal();
+    even();
     get('h2').focus();
   }
   get('.body').scrollTop = 0;
@@ -277,9 +305,12 @@ async function copy(text) {
     try { ok = document.execCommand('copy'); } catch { ok = false; }
     box.remove(); if (back) back.focus({ preventScroll: true });
   }
-  toast.textContent = ok ? COPY.copied[LANGS.indexOf(document.documentElement.lang)] : text;
+  tell(ok ? COPY.copied[LANGS.indexOf(document.documentElement.lang)] : text, ok ? 2200 : 6000);
+}
+function tell(text, time) {
+  toast.textContent = text;
   toast.classList.add('up');
-  clearTimeout(fade); fade = setTimeout(() => toast.classList.remove('up'), ok ? 2200 : 6000);
+  clearTimeout(fade); fade = setTimeout(() => toast.classList.remove('up'), time);
 }
 
 document.addEventListener('click', (e) => {
@@ -318,7 +349,7 @@ document.querySelector('.mode').addEventListener('click', () => {
 // The weather outside the visitor's window, drawn into the opening picture.
 // The place is the city of their time zone; their exact one is used only after they press the button. Without an answer the picture stays as it is.
 const skyBox = document.querySelector('.hero'), rainBox = document.querySelector('.fall'), wxBar = document.querySelector('.wx');
-const CITY = { Vancouver: ['Vancouver', '温哥华', '溫哥華'], Whitehorse: ['Whitehorse', '白马市', '白馬市'], Edmonton: ['Edmonton', '埃德蒙顿', '愛民頓'], Regina: ['Regina', '里贾纳', '里賈納'], Winnipeg: ['Winnipeg', '温尼伯', '溫尼伯'], Toronto: ['Toronto', '多伦多', '多倫多'], Halifax: ['Halifax', '哈利法克斯', '哈利法克斯'], Moncton: ['Moncton', '蒙克顿', '蒙克頓'], St_Johns: ["St. John's", '圣约翰斯', '聖約翰斯'], Iqaluit: ['Iqaluit', '伊魁特', '伊魁特'] };
+const CITY = { Montreal: ['Montréal', '蒙特利尔', '蒙特婁'], Vancouver: ['Vancouver', '温哥华', '溫哥華'], Whitehorse: ['Whitehorse', '白马市', '白馬市'], Edmonton: ['Edmonton', '埃德蒙顿', '愛民頓'], Regina: ['Regina', '里贾纳', '里賈納'], Winnipeg: ['Winnipeg', '温尼伯', '溫尼伯'], Toronto: ['Toronto', '多伦多', '多倫多'], Halifax: ['Halifax', '哈利法克斯', '哈利法克斯'], Moncton: ['Moncton', '蒙克顿', '蒙克頓'], St_Johns: ["St. John's", '圣约翰斯', '聖約翰斯'], Iqaluit: ['Iqaluit', '伊魁特', '伊魁特'] };
 const CLOUD = '<path d="M7 17.5a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.6-1.2A4.6 4.6 0 0 1 17 17.5Z"/>', LOW = '<path d="M7 14.5a3.7 3.7 0 0 1-.4-7.4 5.2 5.2 0 0 1 10-1.100A4.300 4.300 0 0 1 17 14.5Z"/>';
 const SIGN = {
   clear: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.300 5.300 7 7M17 17l1.7 1.7M5.300 18.7 7 17M17 7l1.7-1.7"/>', moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>',
@@ -361,15 +392,20 @@ async function lookOutside() {
   const [kind, wet] = readCode(c.weather_code);
   showWeather({ kind, wet, temp: c.temperature_2m, wind: c.wind_speed_10m, city: exact ? 'near' : city });
 }
-wxBar.querySelector('button').addEventListener('click', () => {
+const locator = wxBar.querySelector('[data-label="wx.locate"]');
+const pinpoint = (asked) => {
   if (!navigator.geolocation) return;
   navigator.geolocation.getCurrentPosition(({ coords }) => {
     exact = [coords.latitude, coords.longitude]; window.skyAt = exact;
     if (!chosen) setSky(window.skyNow());
-    wxBar.querySelector('button').hidden = true;
+    locator.hidden = true;
     lookOutside();
-  }, () => {}, { maximumAge: 6e5, timeout: 1e4 });
-});
+  }, () => { if (asked) tell(COPY['wx.off'][LANGS.indexOf(document.documentElement.lang)], 6000); }, { maximumAge: 6e5, timeout: 15e3 });
+};
+locator.addEventListener('click', () => pinpoint(true));
+if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'geolocation' }).then((p) => { if (p.state === 'granted') pinpoint(false); }).catch(() => {}); // allowed on an earlier visit
+const source = document.querySelector('.src');
+document.addEventListener('click', (e) => source.classList.toggle('open', !!e.target.closest('.src button') && !source.classList.contains('open')));
 addEventListener('language', nameWeather);
 
 // Rain, snow and lightning on a canvas between the picture and the words
@@ -428,7 +464,7 @@ const fall = (() => {
     if (still.matches || !(bits.length || sky.kind === 'storm')) { running = false; ctx.clearRect(0, 0, W, H); return; }
     if (!running && seen) { running = true; before = performance.now(); requestAnimationFrame(run); }
   };
-  addEventListener('resize', start);
+  resized(start);
   if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { const was = seen; seen = e.isIntersecting; if (seen && !was) start(); }).observe(skyBox);
   return { start, frame, make };
 })();
@@ -530,7 +566,7 @@ function chart(box) {
     // straight down on the map, so the country keeps its true shape; tall screens centre it, wide ones leave the left for the words
     const phone = W < 641, tall = W < H * 1.15, e = ease(0, 0.8, lift), s = 1, D = 9;
     const wide = tall ? Math.min(W * 0.178, H * 0.15) : Math.min(W * 0.12, H * 0.203), zoom = wide * Math.exp(Math.log(phone ? 4.2 : 4.6) * (1 - e));
-    const tx = mix(hx, 0.28, e), ty = mix(hy, -0.36, e), ox = mix(W * 0.5, tall ? W * 0.5 : Math.max(W * 0.5, W - 2.78 * wide - W * 0.045), e), oy = H * mix(0.52, tall ? 0.48 : 0.5, e);
+    const tx = mix(hx, 0.28, e), ty = mix(hy, -0.36, e), ox = mix(W * 0.5, tall ? W * 0.5 : Math.max(W * 0.5, W - 2.78 * wide - W * 0.045), e), oy = H * mix(0.52, phone ? 0.53 : tall ? 0.48 : 0.5, e);
     const see = (x, y, h) => { const u = x - tx, v = y - ty, k = D / (D - h * 0.2); return [ox + u * k * zoom, oy + (v - h * 0.6) * k * zoom, k]; };
     ctx.clearRect(0, 0, W, H);
     // land: dots brighten as a ring from BiLink passes, and stay brighter around each community
@@ -594,7 +630,7 @@ function locate() {
 addEventListener('scroll', locate, { passive: true });
 addEventListener('resize', locate);
 let sizing = 0;
-addEventListener('resize', () => { document.documentElement.classList.add('sized'); clearTimeout(sizing); sizing = setTimeout(() => document.documentElement.classList.remove('sized'), 250); });
+resized(() => { document.documentElement.classList.add('sized'); clearTimeout(sizing); sizing = setTimeout(() => document.documentElement.classList.remove('sized'), 250); });
 locate();
 
 // The panorama: `focus` is the place being looked at for a progress of 0 to 1, so every province can be reached, the first and last too
@@ -635,7 +671,7 @@ mark(0);
 const map = chart(document.querySelector('.map'));
 if (calm.matches || !('IntersectionObserver' in window)) { // no motion: the finished map, still
   const still = () => { map.size(); map.draw(1, 0); };
-  addEventListener('resize', still);
+  resized(still);
   map.changed = still;
   new MutationObserver(still).observe(document.documentElement, { attributes: true, attributeFilter: ['data-sky'] });
   still();
@@ -717,7 +753,7 @@ if (!calm.matches && 'IntersectionObserver' in window) {
   }
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
   addEventListener('scroll', queue, { passive: true });
-  addEventListener('resize', measure);
+  resized(measure);
   addEventListener('load', measure);
   measure();
 
