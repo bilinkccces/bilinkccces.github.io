@@ -1,618 +1,667 @@
-import './input.css';
+// Copy for the four languages: key: [English, 简体, 繁體, Français]
+const COPY = {
+  'meta.title': ['BiLink CCCES | Canada-China Culture & Education Society', 'BiLink 比邻加中文化教育协会', 'BiLink 比鄰加中文化教育協會', 'BiLink CCCES | Canada-China Culture & Education Society'],
+  'skip': ['Skip to content', '跳到正文', '跳到正文', 'Aller au contenu'],
+  'nav.about': ['About', '关于', '關於', 'À propos'],
+  'nav.programs': ['Programs', '项目', '項目', 'Programmes'],
+  'nav.join': ['Get involved', '参与', '參與', 'Participer'],
+  'nav.contact': ['Contact', '联系', '聯絡', 'Contact'],
+  'nav.menu': ['Menu', '菜单', '選單', 'Menu'],
+  'nav.lang': ['Language', '语言', '語言', 'Langue'],
+  'nav.mode': ['Switch between light and dark', '切换明暗', '切換明暗', 'Passer du mode clair au mode sombre'],
+  'nav.top': ['Home', '首页', '首頁', 'Accueil'],
+  'nav.net': ['Network', '连接网络', '連接網絡', 'Réseau'],
+  'nav.rail': ['Chapters', '章节', '章節', 'Chapitres'],
+  'nav.next': ['Scroll down', '向下看', '向下看', 'Faire défiler'],
+  'wx.clear': ['Clear', '晴', '晴', 'Dégagé'],
+  'wx.partly': ['Partly cloudy', '多云', '多雲', 'Partiellement nuageux'],
+  'wx.cloudy': ['Overcast', '阴', '陰', 'Couvert'],
+  'wx.fog': ['Fog', '雾', '霧', 'Brouillard'],
+  'wx.drizzle': ['Light rain', '小雨', '小雨', 'Pluie légère'],
+  'wx.rain': ['Rain', '雨', '雨', 'Pluie'],
+  'wx.heavy': ['Heavy rain', '大雨', '大雨', 'Forte pluie'],
+  'wx.snow': ['Snow', '雪', '雪', 'Neige'],
+  'wx.storm': ['Thunderstorm', '雷雨', '雷雨', 'Orage'],
+  'wx.near': ['Near you', '您附近', '您附近', 'Près de vous'],
+  'wx.locate': ['Use my exact location', '使用我的准确位置', '使用我的準確位置', 'Utiliser ma position exacte'],
+  'wx.credit': ['Weather data: Open-Meteo', '天气数据：Open-Meteo', '天氣資料：Open-Meteo', 'Météo : Open-Meteo'],
+  'nav.up': ['Back to top', '回到顶部', '回到頂部', 'Retour en haut'],
+  'map.prev': ['Previous province or territory', '上一个省或地区', '上一個省或地區', 'Province ou territoire précédent'],
+  'map.next': ['Next province or territory', '下一个省或地区', '下一個省或地區', 'Province ou territoire suivant'],
+  'map.skip': ['Skip', '跳过', '跳過', 'Passer'],
+  'copy': ['Copy the email address', '复制邮箱', '複製郵箱', 'Copier l’adresse courriel'],
+  'copied': ['Email address copied', '邮箱已复制', '郵箱已複製', 'Adresse copiée'],
+  'o.book': ['Learning', '教育机构', '教育機構', 'Éducation'],
+  'o.home': ['Family services', '家庭服务', '家庭服務', 'Services aux familles'],
+  'o.music': ['Arts groups', '艺术团体', '藝術團體', 'Groupes artistiques'],
+  'o.heart': ['Community care', '公益关怀', '公益關懷', 'Entraide'],
+  'o.build': ['Community centres', '社区中心', '社區中心', 'Centres communautaires'],
+  'o.flag': ['Youth groups', '青年组织', '青年組織', 'Groupes de jeunes'],
+  'sheet.prev': ['Previous program', '上一个项目', '上一個項目', 'Programme précédent'],
+  'sheet.next': ['Next program', '下一个项目', '下一個項目', 'Programme suivant'],
+  'sheet.close': ['Close', '关闭', '關閉', 'Fermer'],
+  'more': ['More', '详情', '詳情', 'En savoir plus'],
+  'brand': ['Canada-China Culture<br>& Education Society', '比邻加中<br>文化教育协会', '比鄰加中<br>文化教育協會', 'Canada-China Culture<br>& Education Society'],
 
-const i18n = {
-  'en': {
-    'nav.home': 'Home',
-    'nav.about': 'About',
-    'nav.programs': 'Programs',
-    'nav.vision': 'Vision',
-    'nav.membership': 'Volunteering',
-    'nav.contact': 'Contact',
-    'nav.brand.full': 'BILINK Canada-China<br>Culture & Education Society',
-    'nav.brand.short': 'BILINK CCCES',
-    'hero.eyebrow': 'Official Website',
-    'hero.title': 'Empowering Community Institutions Through Technology, Culture, and Education',
-    'hero.subtitle': 'BILINK Canada-China Culture & Education Society is a non-profit organization dedicated to strengthening community cultural and educational institutions through digital empowerment, collaborative partnerships, youth development, and Canada–China exchange.',
-    'hero.btn.programs': 'Explore Programs',
-    'about.title': 'About Us',
-    'about.text': 'We believe that community cultural and educational institutions play a vital role in preserving heritage, fostering belonging, and creating opportunities for future generations. In an increasingly digital world, these institutions need not only dedication and vision, but also the right tools, networks, and long-term support.<br><br>We work at the intersection of technology, community engagement, and cultural education to help organizations strengthen capacity, deepen collaboration, and expand their public impact.',
-    'about.eyebrow': 'Our Essence',
-    'about.v_title': 'Visionary',
-    'about.v_sub': 'Approach',
-    'about.c_title': 'Collaborative',
-    'about.c_sub': 'Spirit',
-    'mission.title': 'Our Mission',
-    'mission.lead': 'To empower community cultural and educational institutions through technology.',
-    'mission.text': 'We support the long-term development of community institutions through practical digital solutions, collaborative initiatives, cultural exchange, and youth leadership development.',
-    'programs.title': 'Programs & Initiatives',
-    'prog1.t': 'Digital Capacity & Operational Support',
-    'prog1.d': 'Provide affordable information services and SaaS platform support for educational and cultural organizations, improving operational efficiency and reducing repetitive administrative workload. Operated by BILINK, Riseya is a trusted platform connecting technology, culture, education and community, bringing courses, activities and events to Canadian communities, and enabling institutions and people to grow together across generations and across borders.',
-    'prog2.t': 'Community Collaboration & Shared Resource Network',
-    'prog2.d': 'Strengthen collaboration among community cultural and educational institutions through shared resources, joint initiatives, and cross-organizational partnerships that increase collective impact.',
-    'prog3.t': 'Youth Leadership & Volunteer Development',
-    'prog3.d': 'Support young people in building responsibility, leadership, and service capacity through volunteer engagement, project-based learning, and community participation.',
-    'prog4.t': 'Canada–China Cultural & Educational Exchange',
-    'prog4.d': 'Organize and support public programs, workshops, community events, and collaborative initiatives that deepen cultural understanding and educational exchange between Canada and China.',
-    'vision.title': 'Our Vision',
-    'vision.text': 'To become a trusted platform connecting technology, culture, education, and community—enabling institutions and people to grow together across generations and across borders.',
-    'membership.eyebrow': 'Community',
-    'membership.title': 'Volunteer Action',
-    'membership.text': 'We welcome families, students, educators, and community members to support Canada–China cultural and educational exchange through volunteer service and meaningful action.',
-    'membership.empower': 'Collaborative Growth',
-    'membership.p1': 'Participate in educational programs and cultural activities',
-    'membership.p2': 'Receive priority access to talks, workshops, and community resources',
-    'membership.p3': 'Join volunteer efforts and support community initiatives',
-    'membership.p4': 'Collaborate across organizations to advance public-interest partnerships',
-    'contact.title': 'Contact Us',
-    'footer.brand': 'BILINK Canada-China Culture & Education Society',
-    'contact.addr': 'Address: Greater Vancouver, British Columbia, Canada',
-    'contact.email': 'Email: info@bilinkccces.ca',
-    'contact.web': 'Website: bilinkccces.ca',
-    'contact.youtube': 'Riseya on YouTube (@RiseyaOfficial)',
-    'footer.rights': '© 2026 BILINK Canada-China Culture & Education Society. All rights reserved.'
-  },
-  'zh-Hans': {
-    'nav.home': '首页',
-    'nav.about': '关于我们',
-    'nav.programs': '项目与活动',
-    'nav.vision': '愿景',
-    'nav.membership': '志愿者行动',
-    'nav.contact': '联系我们',
-    'nav.brand.full': '比邻加中文化教育协会',
-    'nav.brand.short': '比邻加中文化教育协会',
-    'hero.eyebrow': '官方网站',
-    'hero.title': '以技术、文化与教育赋能社区机构',
-    'hero.subtitle': '比邻加中文化教育协会 (BILINK CCCES) 是一家非营利机构，致力于通过数字化赋能、协作伙伴关系、青年发展与中加交流，支持社区文化与教育机构实现更可持续的发展。',
-    'hero.btn.programs': '探索项目',
-    'about.title': '关于我们',
-    'about.text': '我们相信，社区文化与教育机构在传承文化、凝聚归属感以及为下一代创造机会方面发挥着重要作用。在日益数字化的时代，这些机构不仅需要热忱与愿景，也需要合适的工具、合作网络与长期支持。<br><br>我们立足于技术、社区参与与文化教育的交汇点，帮助机构提升能力、深化协作并扩大其公共影响力。',
-    'about.eyebrow': '核心精髓',
-    'about.v_title': '前瞻远见',
-    'about.v_sub': '执行方法',
-    'about.c_title': '协作共赢',
-    'about.c_sub': '团队精神',
-    'mission.title': '我们的使命',
-    'mission.lead': '通过技术为社区文化教育机构赋能。',
-    'mission.text': '我们通过务实的数字化方案、协作项目、文化交流与青年领导力培养，支持社区机构实现长期发展。',
-    'programs.title': '项目与活动',
-    'prog1.t': '数字化与运营赋能计划',
-    'prog1.d': '为教育与文化机构提供可负担的信息化服务与 SaaS 平台支持，提升运营效率并减少重复性行政投入。Riseya 由协会运营，是连接技术、文化、教育与社区的信赖平台，汇聚课程、活动与公共服务，助力文化教育机构与社区跨代际、跨文化共同成长。',
-    'prog2.t': '社区协作与资源共享计划',
-    'prog2.d': '通过资源共享、联合项目与跨机构合作，促进社区文化与教育机构之间的联动，提升整体社区影响力。',
-    'prog3.t': '青年领导力与志愿者发展计划',
-    'prog3.d': '通过志愿服务、项目实践与社区参与，支持青年培养责任感、领导力与服务能力。',
-    'prog4.t': '中加文化教育交流计划',
-    'prog4.d': '组织并支持公共项目、工作坊、社区活动与合作计划，推动加拿大与中国之间更深层次的文化理解与教育交流。',
-    'vision.title': '我们的愿景',
-    'vision.text': '成为一个值得信赖的平台，连接技术、文化、教育与社区，推动机构与个人跨代际、跨文化共同成长。',
-    'membership.eyebrow': '社区',
-    'membership.title': '志愿者行动',
-    'membership.text': '我们欢迎家庭、学生、教育工作者与社区成员通过志愿服务与实际行动，共同支持中加文化教育交流与社区发展。',
-    'membership.empower': '协作共建',
-    'membership.p1': '参与协会教育项目与文化活动',
-    'membership.p2': '优先获取讲座、研讨与社区资源',
-    'membership.p3': '参与志愿行动，支持社区项目落地',
-    'membership.p4': '参与跨机构协作，推动社区公益合作',
-    'contact.title': '联系我们',
-    'footer.brand': '比邻加中文化教育协会',
-    'contact.addr': '地址：加拿大不列颠哥伦比亚省大温哥华地区',
-    'contact.email': '邮箱：info@bilinkccces.ca',
-    'contact.web': '官网：bilinkccces.ca',
-    'contact.youtube': 'Riseya 官方 YouTube 频道 (@RiseyaOfficial)',
-    'footer.rights': '© 2026 比邻加中文化教育协会. 版权所有.'
-  },
-  'zh-Hant': {
-    'nav.home': '首頁',
-    'nav.about': '關於我們',
-    'nav.programs': '項目與活動',
-    'nav.vision': '願景',
-    'nav.membership': '志願行動',
-    'nav.contact': '聯絡我們',
-    'nav.brand.full': '比鄰加中文化教育協會',
-    'nav.brand.short': '比鄰加中文化教育協會',
-    'hero.eyebrow': '官方網站',
-    'hero.title': '以技術、文化與教育賦能社區機構',
-    'hero.subtitle': '比鄰加中文化教育協會 (BILINK CCCES) 是一家非營利機構，致力於透過數位化賦能、協作夥伴關係、青年發展與中加交流，支持社區文化與教育機構實現更可持續的發展。',
-    'hero.btn.programs': '探索項目',
-    'about.title': '關於我們',
-    'about.text': '我們相信，社區文化與教育機構在傳承文化、凝聚歸屬感以及為下一代創造機會方面發揮著重要作用。在日益數位化的時代，這些機構不僅需要熱忱與願景，也需要合適的工具、合作網絡與長期支持。<br><br>我們立足於技術、社區參與與文化教育的交匯點，幫助機構提升能力、深化協作並擴大其公共影響力。',
-    'about.eyebrow': '核心精髓',
-    'about.v_title': '前瞻遠見',
-    'about.v_sub': '執行方法',
-    'about.c_title': '協作共贏',
-    'about.c_sub': '團隊精神',
-    'mission.title': '我們的使命',
-    'mission.lead': '透過技術為社區文化教育機構賦能。',
-    'mission.text': '我們透過務實的數位化方案、協作項目、文化交流與青年領導力培養，支持社區機構實現長期發展。',
-    'programs.title': '項目與活動',
-    'prog1.t': '數位化與營運賦能計畫',
-    'prog1.d': '為教育與文化機構提供可負擔的資訊化服務與 SaaS 平台支持，提升營運效率並減少重複性行政投入。Riseya 由協會營運，是連接技術、文化、教育與社區的信賴平台，匯聚課程、活動與公共服務，助力文化教育機構與社區跨世代、跨文化共同成長。',
-    'prog2.t': '社區協作與資源共享計畫',
-    'prog2.d': '透過資源共享、聯合項目與跨機構合作，促進社區文化與教育機構之間的聯動，提升整體社區影響力。',
-    'prog3.t': '青年領導力與志願者發展計畫',
-    'prog3.d': '透過志願服務、項目實踐與社區參與，支持青年培養責任感、領導力與服務能力。',
-    'prog4.t': '中加文化教育交流計畫',
-    'prog4.d': '組織並支持公共項目、工作坊、社區活動與合作計畫，推動加拿大與中國之間更深層次的文化理解與教育交流。',
-    'vision.title': '我們的願景',
-    'vision.text': '成為一個值得信賴的平台，連接技術、文化、教育與社區，推動機構與個人跨世代、跨文化共同成長。',
-    'membership.eyebrow': '社區',
-    'membership.title': '志願者行動',
-    'membership.text': '我們歡迎家庭、學生、教育工作者與社區成員透過志願服務與實際行動，共同支持中加文化教育交流與社區發展。',
-    'membership.empower': '協作共建',
-    'membership.p1': '參與協會教育項目與文化活動',
-    'membership.p2': '優先獲取講座、研討與社區資源',
-    'membership.p3': '參與志願行動，支持社區項目落地',
-    'membership.p4': '參與跨機構協作，推動社區公益合作',
-    'contact.title': '聯絡我們',
-    'footer.brand': '比鄰加中文化教育協會',
-    'contact.addr': '地址：加拿大卑詩省大溫哥華地區',
-    'contact.email': '郵箱：info@bilinkccces.ca',
-    'contact.web': '官網：bilinkccces.ca',
-    'contact.youtube': 'Riseya 官方 YouTube 頻道 (@RiseyaOfficial)',
-    'footer.rights': '© 2026 比鄰加中文化教育協會. 版權所有.'
-  }
+  'hero.title': ['Connecting people,<br>building community', '连接彼此，<br>共建社区', '連接彼此，<br>共建社區', 'Relier les gens,<br>bâtir la communauté'],
+  'hero.text': [
+    'A non-profit society linking residents, educators and community organizations. Based in Greater Vancouver, here for all of Canada.',
+    '立足大温哥华、服务全加拿大的非营利组织，连接居民、教育工作者与社区机构。',
+    '立足大溫哥華、服務全加拿大的非營利組織，連接居民、教育工作者與社區機構。',
+    'Un organisme sans but lucratif qui relie résidents, éducateurs et organismes communautaires. Établi dans le Grand Vancouver, au service de tout le Canada.'],
+  'hero.programs': ['Our programs', '了解项目', '了解項目', 'Nos programmes'],
+  'hero.join': ['Get involved', '参与我们', '參與我們', 'Participer'],
+
+  'about.label': ['Our mandate', '我们的使命', '我們的使命', 'Notre mandat'],
+  'about.title': [
+    'We link people and organizations, so communities support one another and everyone belongs.',
+    '连接社区里的人与机构，<br>彼此支持，人人都有归属感。',
+    '連接社區裡的人與機構，<br>彼此支持，人人都有歸屬感。',
+    'Nous relions les personnes et les organismes pour que les communautés s’entraident et que chacun y ait sa place.'],
+  'about.i': [
+    'We connect people: education, exchange and volunteering help neighbours meet and learn about one another\'s cultures. We connect organizations: practical digital tools, partnerships and long-term support help community groups work together. Our vision is to become a trusted platform connecting culture, education, technology and community.',
+    '连接人：通过教育、交流和志愿服务，让邻里相互认识，也了解彼此的文化。连接机构：用务实的数字化工具、合作网络和长期支持，帮助社区机构协同合作。我们的愿景，是成为值得信赖的平台，连接文化、教育、技术与社区。',
+    '連接人：透過教育、交流和志願服務，讓鄰里相互認識，也了解彼此的文化。連接機構：用務實的數位化工具、合作網絡和長期支持，幫助社區機構協同合作。我們的願景，是成為值得信賴的平台，連接文化、教育、技術與社區。',
+    'Nous relions les personnes : l’éducation, les échanges et le bénévolat aident les voisins à se rencontrer et à découvrir leurs cultures. Nous relions les organismes : des outils numériques pratiques, des partenariats et un soutien à long terme aident les groupes communautaires à travailler ensemble. Notre vision est de devenir une plateforme de confiance qui relie culture, éducation, technologie et communauté.'],
+  'map.t': ['Coast to coast', '从太平洋到大西洋', '從太平洋到大西洋', 'D’un océan à l’autre'],
+  'map.from': ['Pacific', '太平洋', '太平洋', 'Pacifique'],
+  'map.to': ['Atlantic', '大西洋', '大西洋', 'Atlantique'],
+  'bc.c': ['British Columbia', '卑诗省', '卑詩省', 'Colombie-Britannique'],
+  'ab.c': ['Alberta', '阿尔伯塔省', '亞伯達省', 'Alberta'],
+  'sk.c': ['Saskatchewan', '萨斯喀彻温省', '薩斯喀徹溫省', 'Saskatchewan'],
+  'mb.c': ['Manitoba', '曼尼托巴省', '曼尼托巴省', 'Manitoba'],
+  'on.c': ['Ontario', '安大略省', '安大略省', 'Ontario'],
+  'qc.c': ['Quebec', '魁北克省', '魁北克省', 'Québec'],
+  'nb.c': ['New Brunswick', '新不伦瑞克省', '新不倫瑞克省', 'Nouveau-Brunswick'],
+  'pe.c': ['Prince Edward Island', '爱德华王子岛省', '愛德華王子島省', 'Île-du-Prince-Édouard'],
+  'ns.c': ['Nova Scotia', '新斯科舍省', '新斯科舍省', 'Nouvelle-Écosse'],
+  'nl.c': ['Newfoundland and Labrador', '纽芬兰与拉布拉多省', '紐芬蘭與拉布拉多省', 'Terre-Neuve-et-Labrador'],
+  'yt.c': ['Yukon', '育空地区', '育空地區', 'Yukon'],
+  'nt.c': ['Northwest Territories', '西北地区', '西北地區', 'Territoires du Nord-Ouest'],
+  'nu.c': ['Nunavut', '努纳武特地区', '努納武特地區', 'Nunavut'],
+  'net.t': [
+    'Through BiLink, people reach<br>organizations across communities.',
+    '人们通过 BiLink，<br>连接到不同社区里的机构。',
+    '人們透過 BiLink，<br>連接到不同社區裡的機構。',
+    'Grâce à BiLink, les gens rejoignent<br>des organismes d’une communauté à l’autre.'],
+  'net.i': ['Illustration only, not office locations', '示意图，不代表办公地点', '示意圖，不代表辦公地點', 'Illustration seulement, sans lien avec des bureaux réels'],
+  'net.p': ['People', '人', '人', 'Personnes'],
+  'net.o': ['Organizations', '机构', '機構', 'Organismes'],
+  'c2.g': ['Education|Exchange|Collaboration', '教育|交流|协作', '教育|交流|協作', 'Éducation|Échanges|Collaboration'],
+
+  'prog.title': ['Program areas', '项目方向', '項目方向', 'Nos programmes'],
+  'p1.t': ['Multicultural education', '多元文化教育', '多元文化教育', 'Éducation multiculturelle'],
+  'p1.d': ['Understand a culture by trying it first-hand.', '从动手体验开始，读懂一种文化。', '從動手體驗開始，讀懂一種文化。', 'Comprendre une culture en la vivant.'],
+  'p1.g': ['Classes|Workshops', '文化课程|工作坊', '文化課程|工作坊', 'Cours|Ateliers'],
+  'p1.i': [
+    'Non-formal classes, workshops and activities where children, youth and adults experience and learn about different cultures.',
+    '面向儿童、青少年和成人的非学历课程、工作坊与活动，体验并了解不同的文化。',
+    '面向兒童、青少年和成人的非學歷課程、工作坊與活動，體驗並了解不同的文化。',
+    'Des cours, des ateliers et des activités non formels où enfants, jeunes et adultes découvrent différentes cultures.'],
+  'p2.t': ['Cultural exchange', '文化交流', '文化交流', 'Échanges culturels'],
+  'p2.d': ['Get to know other cultures through shared experience.', '在活动与交流中，增进相互了解。', '在活動與交流中，增進相互了解。', 'Découvrir d’autres cultures en partageant des expériences.'],
+  'p2.g': ['Public events|Camps', '公共活动|教育营会', '公共活動|教育營會', 'Activités publiques|Camps'],
+  'p2.i': [
+    'Public events, exchange activities, study programs and educational camps that deepen understanding between cultures. The Society is not a travel service provider and does not arrange transportation, accommodation or travel.',
+    '通过公共活动、交流活动、研学项目和教育营会，增进不同文化之间的理解。协会不是旅行服务机构，不安排交通、住宿或旅行服务。',
+    '透過公共活動、交流活動、研學項目和教育營會，增進不同文化之間的理解。協會不是旅行服務機構，不安排交通、住宿或旅行服務。',
+    'Des activités publiques, des échanges, des programmes d’études et des camps éducatifs qui favorisent la compréhension entre les cultures. La Société n’est pas un fournisseur de services de voyage et n’organise ni transport, ni hébergement, ni voyage.'],
+  'p3.t': ['Community collaboration', '社区协作', '社區協作', 'Collaboration communautaire'],
+  'p3.d': ['Many organizations, one shared effort.', '汇聚各方力量，共同服务社区。', '匯聚各方力量，共同服務社區。', 'Plusieurs organismes, un effort commun.'],
+  'p3.g': ['Shared resources|Joint projects', '资源共享|联合项目', '資源共享|聯合項目', 'Ressources partagées|Projets communs'],
+  'p3.i': [
+    'We bring community cultural and educational organizations together through shared resources, joint initiatives and partnerships.',
+    '通过资源共享、联合项目与跨机构合作，促进社区文化与教育机构之间的联动。',
+    '透過資源共享、聯合項目與跨機構合作，促進社區文化與教育機構之間的聯動。',
+    'Nous rassemblons les organismes culturels et éducatifs communautaires grâce au partage de ressources, à des initiatives communes et à des partenariats.'],
+  'p4.t': ['Youth leadership', '青年领导力', '青年領導力', 'Leadership des jeunes'],
+  'p4.d': ['Learn to lead by serving.', '在服务社区中，培养责任感与领导力。', '在服務社區中，培養責任感與領導力。', 'Apprendre à diriger en servant les autres.'],
+  'p4.g': ['Volunteering|Projects', '志愿服务|项目实践', '志願服務|項目實踐', 'Bénévolat|Projets'],
+  'p4.i': [
+    'Young people build responsibility, leadership and service skills through volunteering, project-based learning and community participation.',
+    '通过志愿服务、项目实践与社区参与，支持青年培养责任感、领导力与服务能力。',
+    '透過志願服務、項目實踐與社區參與，支持青年培養責任感、領導力與服務能力。',
+    'Les jeunes développent leur sens des responsabilités, leur leadership et leur esprit de service par le bénévolat, l’apprentissage par projets et la participation communautaire.'],
+  'p5.t': ['Digital capacity', '数字化支持', '數位化支持', 'Capacité numérique'],
+  'p5.d': ['Less paperwork, more time for people.', '减轻行政负担，把时间留给服务。', '減輕行政負擔，把時間留給服務。', 'Moins de paperasse, plus de temps pour les gens.'],
+  'p5.g': ['Affordable tools|Riseya', '可负担的工具|Riseya', '可負擔的工具|Riseya', 'Outils abordables|Riseya'],
+  'p5.i': [
+    'Affordable information services and SaaS support for educational and cultural organizations. Riseya, operated by BiLink, is a platform for courses, activities and events that connects culture, education, technology and community.',
+    '为教育与文化机构提供可负担的信息化服务与 SaaS 平台支持。Riseya 由协会运营，是面向课程与活动的平台，连接文化、教育、技术与社区。',
+    '為教育與文化機構提供可負擔的資訊化服務與 SaaS 平台支持。Riseya 由協會營運，是面向課程與活動的平台，連接文化、教育、技術與社區。',
+    'Des services d’information et un soutien SaaS abordables pour les organismes éducatifs et culturels. Riseya, exploitée par BiLink, est une plateforme de cours, d’activités et d’événements qui relie culture, éducation, technologie et communauté.'],
+
+  'join.title': ['Get involved', '参与我们', '參與我們', 'Participer'],
+  'a1.t': ['Families', '家庭', '家庭', 'Familles'],
+  'a1.d': ['Learn and take part together', '一起学习，一起参加', '一起學習，一起參加', 'Apprendre et participer ensemble'],
+  'a2.t': ['Youth', '青年', '青年', 'Jeunes'],
+  'a2.d': ['Volunteer and join projects', '做志愿者，参与项目', '做志願者，參與項目', 'Faire du bénévolat et se joindre aux projets'],
+  'a3.t': ['Educators', '教育工作者', '教育工作者', 'Éducateurs'],
+  'a3.d': ['Share teaching and ideas', '分享教学与想法', '分享教學與想法', 'Partager son enseignement et ses idées'],
+  'a4.t': ['Organizations', '社区机构', '社區機構', 'Organismes'],
+  'a4.d': ['Partner on a program', '合作办项目', '合作辦項目', 'Devenir partenaire d’un programme'],
+  's1.t': ['Write to us', '写信联系', '寫信聯絡', 'Nous écrire'],
+  's2.t': ['Talk it over', '沟通想法', '溝通想法', 'En discuter'],
+  's3.t': ['Start together', '开始合作', '開始合作', 'Commencer'],
+  'join.cta': ['Email us', '写信给我们', '寫信給我們', 'Écrivez-nous'],
+
+  'land': [
+    'We respectfully acknowledge that we live and work on the unceded traditional territories of the xʷməθkʷəy̓əm (Musqueam), Sḵwx̱wú7mesh (Squamish) and səlilwətaɬ (Tsleil-Waututh) Nations.',
+    '我们敬意承认，我们生活和工作的地方，位于 xʷməθkʷəy̓əm（Musqueam）、Sḵwx̱wú7mesh（Squamish）和 səlilwətaɬ（Tsleil-Waututh）三个原住民族从未割让的传统领地。',
+    '我們敬意承認，我們生活和工作的地方，位於 xʷməθkʷəy̓əm（Musqueam）、Sḵwx̱wú7mesh（Squamish）和 səlilwətaɬ（Tsleil-Waututh）三個原住民族從未割讓的傳統領地。',
+    'Nous reconnaissons respectueusement que nous vivons et travaillons sur les territoires traditionnels non cédés des Nations xʷməθkʷəy̓əm (Musqueam), Sḵwx̱wú7mesh (Squamish) et səlilwətaɬ (Tsleil-Waututh).'],
+  'contact.title': ['Contact', '联系我们', '聯絡我們', 'Contact'],
+  'contact.mail': ['Email', '邮箱', '郵箱', 'Courriel'],
+  'contact.place': ['Location', '所在地', '所在地', 'Lieu'],
+  'contact.place.v': ['Greater Vancouver, BC', '卑诗省大温哥华', '卑詩省大溫哥華', 'Grand Vancouver, C.‑B.'],
+  'contact.video': ['Riseya on YouTube', 'Riseya 官方 YouTube', 'Riseya 官方 YouTube', 'Riseya sur YouTube'],
+  'foot.type': ['A non-profit society in British Columbia', '卑诗省非营利组织', '卑詩省非營利組織', 'Un organisme sans but lucratif de la Colombie-Britannique'],
+  'foot.rights': ['All rights reserved.', '版权所有。', '版權所有。', 'Tous droits réservés.'],
 };
+const LANGS = ['en', 'zh-Hans', 'zh-Hant', 'fr-CA'];
+const $$ = (s) => document.querySelectorAll(s);
 
-// 3. GSAP Snapping Logic - 优化为基于精确百分比的强力吸附
-let snapTrigger; 
-/**
- * 初始化滑动吸附
- */
-const initScrollSnapping = () => {
-  if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
-  
-  if (snapTrigger) snapTrigger.kill();
-  
-  const points = gsap.utils.toArray('.snap-point');
-  if (points.length > 0) {
-    const maxScroll = ScrollTrigger.maxScroll(window);
-    if (maxScroll <= 100) return; // 页面太短时不启动
-
-    // 精确计算每个 Section 在滚动条上的进度位置 (0-1)
-    const snapPoints = points.map(p => {
-      const st = ScrollTrigger.create({ trigger: p, start: "top top" });
-      const progress = st.start / maxScroll;
-      st.kill();
-      return progress;
-    });
-
-    snapTrigger = ScrollTrigger.create({
-      snap: {
-        snapTo: snapPoints,
-        duration: { min: 0.2, max: 0.4 },
-        delay: 0, 
-        ease: "power3.inOut",
-        inertia: false // 禁用惯性，强制吸附到最近的点，防止跳屏
-      }
-    });
+// The visitor's own choice first, then the language of their system or browser
+function pickLanguage() {
+  let saved = null;
+  try { saved = localStorage.getItem('bilink-language'); } catch { /* storage can be blocked */ }
+  if (LANGS.includes(saved)) return saved;
+  for (const l of navigator.languages || [navigator.language || 'en']) {
+    if (/^zh\b.*(hant|tw|hk|mo)/i.test(l)) return 'zh-Hant';
+    if (/^zh\b/i.test(l)) return 'zh-Hans';
+    if (/^fr\b/i.test(l)) return 'fr-CA';
+    if (/^en\b/i.test(l)) return 'en';
   }
-};
+  return 'en';
+}
 
 function applyLanguage(lang) {
-  const dict = i18n[lang] || i18n['en'];
+  const n = LANGS.indexOf(lang);
   document.documentElement.lang = lang;
-  document.body.dataset.lang = lang;
-
-  // 修复：重新获取节点，确保克隆后的移动端菜单节点也能被翻译
-  document.querySelectorAll('[data-i18n]').forEach((node) => {
-    const key = node.dataset.i18n;
-    if (dict[key]) {
-      node.innerHTML = dict[key];
-    }
-  });
-
-  const allLangButtons = document.querySelectorAll('.lang-btn');
-  allLangButtons.forEach((btn) => {
-    const isActive = btn.dataset.lang === lang;
-    if (isActive) {
-        btn.classList.add('bg-brand-600', 'text-white');
-        btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
-    } else {
-        btn.classList.remove('bg-brand-600', 'text-white');
-        btn.classList.add('text-slate-600', 'hover:bg-slate-100');
-    }
-  });
-
-  localStorage.setItem('bilink-lang', lang);
-
-  // 切换语言后，高度发生变化，需要刷新布局
-  if (typeof ScrollTrigger !== 'undefined') {
-    setTimeout(() => {
-        // 确保在 200ms 后文字渲染和字体加载基本完成，强制重新计算所有位置
-        ScrollTrigger.refresh();
-        initScrollSnapping();
-    }, 200);
-  }
+  document.title = COPY['meta.title'][n];
+  $$('[data-t]').forEach((el) => { el.innerHTML = COPY[el.dataset.t][n]; });
+  $$('[data-tags]').forEach((el) => { el.innerHTML = COPY[el.dataset.tags][n].split('|').map((t) => `<li>${t}</li>`).join(''); });
+  $$('[data-label]').forEach((el) => el.setAttribute('aria-label', COPY[el.dataset.label][n]));
+  $$('[data-ask]').forEach((a) => { a.href = `${a.href.split('?')[0]}?subject=${encodeURIComponent(`BiLink | ${COPY[a.dataset.ask][n]}`)}`; });
+  $$('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
 }
 
-// --- Modern Animations Setup ---
+applyLanguage(pickLanguage());
 
-// 1. Initialize Lenis (Smooth Scrolling)
-let lenis;
-if (typeof Lenis !== 'undefined') {
-    lenis = new Lenis({
-        duration: 1.0,
-        easing: (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t)),
-        gestureDirection: 'vertical',
-        smooth: true,
-    });
+// Language and light change with a soft cross-fade where the browser can do it
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const swap = (change) => { if (!calm.matches && document.startViewTransition) document.startViewTransition(change); else change(); };
 
-    function raf(time) {
-        if (lenis) lenis.raf(time);
-        requestAnimationFrame(raf);
-    }
-    requestAnimationFrame(raf);
-
-    // Integrate Lenis with ScrollTrigger
-    if (typeof ScrollTrigger !== 'undefined') {
-        lenis.on('scroll', ScrollTrigger.update);
-    }
-}
-
-// 2. GSAP Animations
-if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
-    gsap.registerPlugin(ScrollTrigger);
-}
-
-// Nav Entrance
-// 1. 立即设置初始状态（隐藏），防止 Loader 消失时看到完整布局后又闪烁
-if (typeof gsap !== 'undefined') {
-    gsap.set("nav", { yPercent: -100 });
-    gsap.set(".gsap-hero", { y: 50, opacity: 0 });
-}
-
-// 2. 定义播放动画函数（从隐藏状态 -> 正常状态）
-const playHeroAnimation = () => {
-  gsap.to("nav", {
-    yPercent: 0,
-    duration: 1,
-    ease: "expo.out"
-  });
-
-  gsap.to(".gsap-hero", {
-    y: 0,
-    opacity: 1,
-    duration: 1,
-    stagger: 0.2,
-    ease: "power3.out"
-  });
+// A program opens in a window with its picture, the full text and a way to write about it
+const sheet = document.querySelector('.sheet');
+let shown = 0;
+// On a phone the programs are a row to swipe through; the dots under it show which one is in front
+const row = document.querySelector('.cards'), pips = [...$$('.pips i')];
+const spotOf = (n) => row.children[n].offsetLeft - row.children[0].offsetLeft;
+const pip = () => {
+  const end = row.scrollWidth - row.clientWidth, at = row.scrollLeft;
+  const n = end > 4 && at > end - 4 ? pips.length - 1 : pips.reduce((best, _, i) => (Math.abs(spotOf(i) - at) < Math.abs(spotOf(best) - at) ? i : best), 0);
+  pips.forEach((el, i) => el.classList.toggle('here', i === n));
 };
-
-// Animate all sections with .gsap-scroll on scroll
-gsap.utils.toArray('.gsap-scroll').forEach(sectionContent => {
-  // Animate the direct children of the .gsap-scroll element
-  const elementsToAnimate = sectionContent.children;
-
-  if (elementsToAnimate.length > 0) {
-    gsap.from(elementsToAnimate, {
-      scrollTrigger: {
-        trigger: sectionContent, // Use the element itself as the trigger
-        start: "top 95%", // Trigger almost immediately when it enters viewport
-        toggleActions: "play none none reverse",
-      },
-      y: 50,
-      opacity: 0,
-      stagger: 0.2,
-      duration: 1,
-      ease: "power3.out",
-    });
+row.addEventListener('scroll', pip, { passive: true });
+pip();
+function openSheet(n) {
+  const all = [...$$('.cards article')], one = all[shown = (n + all.length) % all.length], get = (s) => sheet.querySelector(s), title = one.querySelector('h3').textContent;
+  const art = one.querySelector('.art').cloneNode(true);
+  art.querySelectorAll('[transform]').forEach((g) => { if (g.dataset.x || g.dataset.y) g.style.transform = 'none'; });
+  get('figure').className = ''; get('figure').replaceChildren(art);
+  get('h2').textContent = title;
+  get('.body > p').innerHTML = one.querySelector('[hidden]').innerHTML;
+  get('.tags').innerHTML = one.querySelector('.tags').innerHTML;
+  get('.turn span').textContent = `${shown + 1} / ${all.length}`;
+  get('.btn').href = `${get('.btn').href.split('?')[0]}?subject=${encodeURIComponent(`BiLink | ${title}`)}`;
+  if (!sheet.open) {
+    const root = document.documentElement;
+    root.style.paddingRight = `${Math.max(0, innerWidth - root.clientWidth)}px`; root.style.overflow = 'hidden';
+    sheet.showModal();
   }
+  get('.body').scrollTop = 0;
+  requestAnimationFrame(() => { get('figure').className = 'on'; });
+}
+sheet.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-turn]');
+  if (t) openSheet(shown + +t.dataset.turn); else if (e.target === sheet || e.target.closest('.shut')) sheet.close();
 });
+let grip = null; // a sideways swipe turns the page of the window
+sheet.addEventListener('touchstart', (e) => { grip = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+sheet.addEventListener('touchend', (e) => {
+  if (!grip) return;
+  const dx = e.changedTouches[0].clientX - grip[0], dy = e.changedTouches[0].clientY - grip[1];
+  grip = null;
+  if (Math.abs(dx) > 56 && Math.abs(dx) > 1.8 * Math.abs(dy)) openSheet(shown + (dx < 0 ? 1 : -1));
+}, { passive: true });
+sheet.addEventListener('keydown', (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) openSheet(shown + d); });
+sheet.addEventListener('close', () => { if (row.scrollWidth > row.clientWidth + 4) row.scrollTo({ left: spotOf(shown), behavior: 'instant' }); const root = document.documentElement; root.style.overflow = ''; root.style.paddingRight = ''; $$('.cards .info')[shown].focus({ preventScroll: true }); });
 
-// Custom Animation for About Us Section
-const aboutSection = document.getElementById('about');
-if (aboutSection && typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
-    const tl = gsap.timeline({
-        scrollTrigger: {
-            trigger: aboutSection,
-            start: "top 70%", // 当板块顶部到达视口 70% 处时触发
-            toggleActions: "play none none reverse"
-        }
-    });
-
-    // 1. 动画化左侧栏元素 (小标签, 标题, 装饰线)
-    const leftCol = aboutSection.querySelector('.lg\\:col-span-5');
-    if (leftCol) {
-        tl.from(leftCol.children, {
-            y: 30,
-            opacity: 0,
-            duration: 0.8,
-            stagger: 0.2,
-            ease: "power3.out"
-        });
-    }
-
-    // 2. 动画化右侧正文
-    const rightText = aboutSection.querySelector('[data-i18n="about.text"]');
-    if (rightText) {
-        tl.from(rightText, {
-            y: 30,
-            opacity: 0,
-            duration: 0.8,
-            ease: "power3.out"
-        }, "-=0.6"); // 与上一个动画稍微重叠，更流畅
-    }
-
-    // 3. 动画化底部的价值标签 (Visionary / Collaborative)
-    const markers = aboutSection.querySelectorAll('.group');
-    if (markers.length > 0) {
-        tl.from(markers, {
-            y: 30,
-            opacity: 0,
-            duration: 0.8,
-            stagger: 0.2,
-            ease: "power3.out"
-        }, "-=0.6");
-    }
-}
-
-// 3. Vanta.js Background Effect for Hero Section
-if (typeof VANTA !== 'undefined') {
-    try {
-        VANTA.NET({
-            el: "#hero",
-            mouseControls: true,
-            touchControls: true,
-            gyroControls: false,
-            minHeight: 200.00,
-            minWidth: 200.00,
-            scale: 1.00,
-            scaleMobile: 1.00,
-            color: 0x0284c7,       // Brand-600 (Primary Blue)
-            backgroundColor: 0xf8fafc, // Slate-50 (Light Background)
-            points: 20.00,
-            maxDistance: 18.00,
-            spacing: 14.00
-        });
-    } catch (e) {
-        console.warn("Vanta.js failed to initialize:", e);
-    }
-}
-
-// Scrollspy for navigation links
-if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
-    const sections = gsap.utils.toArray('section[id], footer[id]');
-    const navLinks = gsap.utils.toArray('#desktop-menu a');
-
-    function setActive(id) {
-        navLinks.forEach(link => link.classList.remove('active'));
-        const activeLink = navLinks.find(link => link.getAttribute('href') === `#${id}`);
-        if (activeLink) {
-            activeLink.classList.add('active');
-        }
-    }
-
-    sections.forEach(section => {
-        let start = "top 60%";
-        let end = "bottom 40%";
-
-        if (section.id === 'vision') {
-            end = "bottom 71%";
-        }
-        if (section.id === 'contact') {
-            start = "top 75%";
-        }
-
-        ScrollTrigger.create({
-            trigger: section,
-            start: start,
-            end: end,
-            onEnter: () => setActive(section.id),
-            onEnterBack: () => setActive(section.id),
-        });
-    });
-}
-
-// 4. Vanilla Tilt Manual Initialization
-if (typeof VanillaTilt !== 'undefined') {
-    // Initialize premium glass cards which don't use data-tilt attributes
-    VanillaTilt.init(document.querySelectorAll(".glass-card-premium"), {
-        max: 10,
-        speed: 400,
-        glare: true,
-        "max-glare": 0.2,
-        gyroscope: true
-    });
-    // .tilt-card elements are initialized automatically via data-tilt attributes in the HTML
-}
-
-// 4.5 Programs Card Hover - Background Blobs Interaction
-const programCards = document.querySelectorAll('#programs .tilt-card');
-const programBlobs = document.querySelectorAll('#programs .blob');
-
-if (programCards.length > 0 && programBlobs.length > 1) {
-    programCards.forEach(card => {
-        card.addEventListener('mouseenter', () => {
-            // 鼠标悬停时，改变背景气泡的颜色和大小
-            gsap.to(programBlobs[0], { 
-                backgroundColor: '#a5b4fc', // indigo-300
-                scale: 1.2,
-                duration: 1, 
-                ease: "power2.out" 
-            });
-            gsap.to(programBlobs[1], { 
-                backgroundColor: '#bfdbfe', // blue-200
-                scale: 1.15,
-                duration: 1, 
-                ease: "power2.out" 
-            });
-        });
-
-        card.addEventListener('mouseleave', () => {
-            // 恢复原始颜色（Tailwind 50级别颜色）和比例
-            gsap.to(programBlobs[0], { backgroundColor: '#f0f9ff', scale: 1, duration: 0.8 });
-            gsap.to(programBlobs[1], { backgroundColor: '#eff6ff', scale: 1, duration: 0.8 });
-        });
-    });
-}
-
-// 5. Smooth Scroll for Anchor Links
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-  anchor.addEventListener('click', function (e) {
-    const target = this.getAttribute('href');
-    if (target !== '#' && document.querySelector(target)) {
-      e.preventDefault();
-      if (typeof lenis !== 'undefined' && lenis) {
-        lenis.scrollTo(target);
-      } else {
-        document.querySelector(target).scrollIntoView({ behavior: 'smooth' });
-      }
-    }
-  });
-});
-
-// 6. Loader
-let isIntroDone = false;
-
-const hideLoader = () => {
-  if (isIntroDone) return;
-  isIntroDone = true;
-
-  const loader = document.getElementById('loader');
-  const isLoaderVisible = loader && loader.style.display !== 'none';
-  
-  if (isLoaderVisible) {
-    // 确保隐藏前刷新布局计算
-    if (typeof ScrollTrigger !== 'undefined') {
-        ScrollTrigger.refresh();
-        initScrollSnapping();
-    }
-
-    loader.style.opacity = '0';
-    setTimeout(() => {
-      loader.style.display = 'none';
-      if (typeof gsap !== 'undefined') playHeroAnimation();
-    }, 500);
-  } else {
-      // 如果 Loader 已经被隐藏（例如通过超时机制），直接播放动画，确保内容可见
-      if (typeof gsap !== 'undefined') playHeroAnimation();
-      if (typeof ScrollTrigger !== 'undefined') {
-          ScrollTrigger.refresh();
-          initScrollSnapping();
-      }
+// Copy the address; where the browser refuses, show it so it can be selected
+const toast = document.querySelector('.toast');
+let fade = 0;
+async function copy(text) {
+  let ok = true;
+  try { await navigator.clipboard.writeText(text); } catch {
+    const box = Object.assign(document.createElement('textarea'), { value: text });
+    const back = document.activeElement;
+    document.body.append(box); box.select();
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    box.remove(); if (back) back.focus({ preventScroll: true });
   }
-};
-
-// 监听资源加载
-window.addEventListener('load', hideLoader);
-
-// 防御性处理：如果 3 秒后还没加载完，强制关闭加载动画，防止用户一直看 logo
-setTimeout(hideLoader, 3000);
-
-// 7. Back to Top Button
-const backToTopBtn = document.getElementById('back-to-top-btn');
-
-if (backToTopBtn) {
-  // Scroll to top on click
-  backToTopBtn.addEventListener('click', () => {
-    if (typeof lenis !== 'undefined' && lenis) {
-      lenis.scrollTo(0);
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  });
-
-  const toggleBackToTop = (scrollPos) => {
-    if (scrollPos > window.innerHeight * 0.5) {
-      backToTopBtn.classList.remove('opacity-0', 'invisible');
-    } else {
-      backToTopBtn.classList.add('opacity-0', 'invisible');
-    }
-  };
-
-  if (typeof lenis !== 'undefined' && lenis) {
-    lenis.on('scroll', ({ scroll }) => toggleBackToTop(scroll));
-  } else {
-    window.addEventListener('scroll', () => toggleBackToTop(window.scrollY));
-  }
+  toast.textContent = ok ? COPY.copied[LANGS.indexOf(document.documentElement.lang)] : text;
+  toast.classList.add('up');
+  clearTimeout(fade); fade = setTimeout(() => toast.classList.remove('up'), ok ? 2200 : 6000);
 }
 
-// Mobile Hamburger Menu
-const hamburgerBtn = document.getElementById('hamburger-btn');
-const mobileNavPanel = document.getElementById('mobile-nav-panel');
-const mobileMenuOverlay = document.getElementById('mobile-menu-overlay');
-const closeMenuBtn = document.getElementById('close-menu-btn');
-const mobileLinksContainer = document.getElementById('mobile-links-container');
-const mobileLangContainer = document.getElementById('mobile-lang-container');
-const mainNav = document.getElementById('desktop-menu');
-const desktopLangSwitcher = document.getElementById('desktop-lang-switch');
-
-if (hamburgerBtn && mobileNavPanel && mobileMenuOverlay && mainNav && mobileLinksContainer && desktopLangSwitcher) {
-    // Clone nav links to mobile panel
-    mobileLinksContainer.innerHTML = mainNav.innerHTML;
-
-    const mobileSwitcher = desktopLangSwitcher.cloneNode(true);
-    mobileSwitcher.classList.remove('hidden', 'md:flex');
-    mobileSwitcher.classList.add('flex', 'justify-center');
-    mobileLangContainer.appendChild(mobileSwitcher);
-
-    // Style mobile links
-    const mobileLinks = mobileLinksContainer.querySelectorAll('a');
-    mobileLinks.forEach(link => {
-        link.className = 'mobile-nav-link text-lg font-bold text-slate-700 hover:text-brand-600 transition-colors py-2 block w-full text-center';
-    });
-
-    hamburgerBtn.addEventListener('click', () => {
-        mobileNavPanel.classList.add('is-open');
-        mobileMenuOverlay.classList.add('is-open');
-
-        if (typeof gsap !== 'undefined') {
-            gsap.fromTo(mobileLinks, 
-                { y: 20, opacity: 0 },
-                { y: 0, opacity: 1, duration: 0.4, stagger: 0.1, delay: 0.2, ease: "power2.out", overwrite: "auto" }
-            );
-        }
-    });
-
-    const closePanel = () => {
-        mobileNavPanel.classList.remove('is-open');
-        mobileMenuOverlay.classList.remove('is-open');
-    };
-
-    closeMenuBtn.addEventListener('click', closePanel);
-    mobileMenuOverlay.addEventListener('click', closePanel);
-
-    mobileLinksContainer.addEventListener('click', (e) => {
-        if (e.target.tagName === 'A') {
-            // 稍微延迟关闭，让点击反馈更自然
-            setTimeout(closePanel, 300);
-        }
-    });
-
-    document.addEventListener('click', (e) => {
-        if (!mobileNavPanel.contains(e.target) && !hamburgerBtn.contains(e.target)) {
-            closePanel();
-        }
-    });
-}
-
-// 窗口缩放后重新计算吸附位置，防止进度错位
-window.addEventListener('resize', () => {
-    ScrollTrigger.refresh();
-    initScrollSnapping();
-});
-
-// 统一语言按钮事件监听 (使用事件委托处理桌面和移动端按钮)
 document.addEventListener('click', (e) => {
-    const btn = e.target.closest('.lang-btn');
-    if (btn) {
-        applyLanguage(btn.dataset.lang);
-    }
+  const b = e.target.closest('.lang button');
+  if (b) {
+    swap(() => { applyLanguage(b.dataset.lang); dispatchEvent(new Event('language')); });
+    try { localStorage.setItem('bilink-language', b.dataset.lang); } catch { /* storage can be blocked */ }
+  }
+  const card = e.target.closest('.cards article');
+  if (card) openSheet([...$$('.cards article')].indexOf(card));
+  // An open note or menu closes on a click elsewhere, or once something in it is chosen
+  $$('details[open]').forEach((d) => { if (!d.contains(e.target) || e.target.closest('.menu a, .lang button')) d.open = false; });
+  const c = e.target.closest('.copy');
+  if (c) copy(c.dataset.copy);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  $$('details[open]').forEach((d) => { d.open = false; d.querySelector('summary').focus(); });
 });
 
-// 8. 统一初始化与布局刷新
-// Get browser language
-const browserLanguage = navigator.language || navigator.userLanguage;
+// Light and dark follow the time of day; the button switches for this visit
+const root = document.documentElement;
+let chosen = false;
+function setSky(sky) {
+  root.dataset.sky = sky;
+  if (window.wxReady) nameWeather();
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(root).getPropertyValue('--bg').trim() || '#ffffff';
+}
+setSky(window.skyNow());
+setInterval(() => { if (!chosen) setSky(window.skyNow()); }, 60000);
+document.querySelector('.mode').addEventListener('click', () => {
+  chosen = true;
+  swap(() => setSky(/dusk|night/.test(root.dataset.sky) ? 'day' : 'night'));
+});
 
-// Set initial language based on browser language or default to 'zh-Hans'
-let initialLang = localStorage.getItem('bilink-lang') || 'en';
+// The weather outside the visitor's window, drawn into the opening picture.
+// The place is the city of their time zone; their exact one is used only after they press the button. Without an answer the picture stays as it is.
+const skyBox = document.querySelector('.hero'), rainBox = document.querySelector('.fall'), wxBar = document.querySelector('.wx');
+const CITY = { Vancouver: ['Vancouver', '温哥华', '溫哥華'], Whitehorse: ['Whitehorse', '白马市', '白馬市'], Edmonton: ['Edmonton', '埃德蒙顿', '愛民頓'], Regina: ['Regina', '里贾纳', '里賈納'], Winnipeg: ['Winnipeg', '温尼伯', '溫尼伯'], Toronto: ['Toronto', '多伦多', '多倫多'], Halifax: ['Halifax', '哈利法克斯', '哈利法克斯'], Moncton: ['Moncton', '蒙克顿', '蒙克頓'], St_Johns: ["St. John's", '圣约翰斯', '聖約翰斯'], Iqaluit: ['Iqaluit', '伊魁特', '伊魁特'] };
+const CLOUD = '<path d="M7 17.5a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.6-1.2A4.6 4.6 0 0 1 17 17.5Z"/>', LOW = '<path d="M7 14.5a3.7 3.7 0 0 1-.4-7.4 5.2 5.2 0 0 1 10-1.100A4.300 4.300 0 0 1 17 14.5Z"/>';
+const SIGN = {
+  clear: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.300 5.300 7 7M17 17l1.7 1.7M5.300 18.7 7 17M17 7l1.7-1.7"/>', moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>',
+  partly: `<path d="M9 3.5V2M4.5 5.5l-1-1M3 10H1.5M13.5 5.5l1-1"/><path d="M5.5 9.5a3.800 3.800 0 0 1 6.300-3"/><g transform="translate(1.5 2.5)">${CLOUD}</g>`, cloudy: CLOUD,
+  fog: `${LOW}<path d="M5 18h14M8 21h8"/>`, rain: `${LOW}<path d="M8.5 17.5l-1 3M13 17.5l-1 3M17.5 17.5l-1 3"/>`, snow: `${LOW}<path d="M8 18.5h.01M12 20.5h.01M16 18.5h.01" stroke-width="2.6"/>`, storm: `${LOW}<path d="M12.5 15.5 10 19h3.5L11.5 22.5"/>`,
+};
+let sky = null, exact = null; // the weather on show, and the visitor's own position once they gave it
+const readCode = (c) => (c <= 1 ? ['clear', 0] : c === 2 ? ['partly', 0] : c === 3 ? ['cloudy', 0] : c <= 48 ? ['fog', 0]
+  : c <= 57 ? ['rain', 0.28] : c === 61 || c === 66 || c === 80 ? ['rain', 0.42] : c === 63 || c === 81 ? ['rain', 0.7] : c <= 67 || c === 82 ? ['rain', 1]
+    : c === 71 || c === 77 || c === 85 ? ['snow', 0.4] : c === 73 ? ['snow', 0.7] : c <= 86 ? ['snow', 1] : ['storm', 1]);
+function nameWeather() {
+  if (!sky) return;
+  const n = LANGS.indexOf(document.documentElement.lang), get = (s) => wxBar.querySelector(s), city = CITY[sky.city];
+  const word = sky.kind === 'rain' ? (sky.wet < 0.5 ? 'drizzle' : sky.wet > 0.9 ? 'heavy' : 'rain') : sky.kind;
+  get('.sign').innerHTML = `<svg class="ic" viewBox="0 0 24 24">${SIGN[sky.kind === 'clear' && /night/.test(root.dataset.sky) ? 'moon' : sky.kind]}</svg>`;
+  get('b').textContent = Number.isFinite(sky.temp) ? `${Math.round(sky.temp)}°` : '';
+  get('.what').textContent = COPY[`wx.${word}`][n];
+  get('.where').textContent = sky.city === 'near' ? COPY['wx.near'][n] : city ? city[n % 3] : (sky.city || '').replace(/_/g, ' ');
+  wxBar.hidden = false;
+}
+function showWeather(next) {
+  sky = next;
+  skyBox.dataset.wx = sky.kind;
+  skyBox.style.setProperty('--wet', sky.wet);
+  nameWeather();
+  if (skyBox.getAnimations) skyBox.getAnimations({ subtree: true }).forEach((a) => { if (a.effect.target.matches('.cloud, .haze i')) a.playbackRate = Math.min(4, 0.6 + (sky.wind || 0) / 14); });
+  fall.start();
+}
+const ask = async (url) => { const stop = new AbortController(), t = setTimeout(() => stop.abort(), 6000); try { const r = await fetch(url, { signal: stop.signal, referrerPolicy: 'no-referrer' }); return r.ok ? await r.json() : null; } catch { return null; } finally { clearTimeout(t); } };
+async function lookOutside() {
+  const city = window.skyCity;
+  let at = exact || window.skyZones[city];
+  if (!at && city && !/^(UTC|GMT)/.test(city)) { // elsewhere in the world: look the city of the time zone up
+    const found = await ask(`https://geocoding-api.open-meteo.com/v1/search?count=1&name=${encodeURIComponent(city.replace(/_/g, ' '))}`), hit = found && found.results && found.results[0];
+    if (hit) { at = [hit.latitude, hit.longitude]; window.skyZones[city] = at; if (!chosen) setSky(window.skyNow()); }
+  }
+  if (!at) return;
+  const answer = await ask(`https://api.open-meteo.com/v1/forecast?latitude=${at[0].toFixed(1)}&longitude=${at[1].toFixed(1)}&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m`), c = answer && answer.current;
+  if (!c || !Number.isFinite(c.weather_code)) return;
+  const [kind, wet] = readCode(c.weather_code);
+  showWeather({ kind, wet, temp: c.temperature_2m, wind: c.wind_speed_10m, city: exact ? 'near' : city });
+}
+wxBar.querySelector('button').addEventListener('click', () => {
+  if (!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(({ coords }) => {
+    exact = [coords.latitude, coords.longitude]; window.skyAt = exact;
+    if (!chosen) setSky(window.skyNow());
+    wxBar.querySelector('button').hidden = true;
+    lookOutside();
+  }, () => {}, { maximumAge: 6e5, timeout: 1e4 });
+});
+addEventListener('language', nameWeather);
 
-// Set language based on local storage
+// Rain, snow and lightning on a canvas between the picture and the words
+const fall = (() => {
+  const ctx = rainBox.getContext && rainBox.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)');
+  if (!ctx) return { start() {}, frame() {} };
+  let W = 0, H = 0, bits = [], rings = [], running = false, seen = true, before = 0, flash = 0, next = 0, bolt = null;
+  const any = (a, b) => a + Math.random() * (b - a);
+  const make = () => {
+    const r = Math.min(2, devicePixelRatio || 1), room = Math.min(1.7, Math.max(0.55, (skyBox.clientWidth * skyBox.clientHeight) / 1.1e6));
+    W = skyBox.clientWidth; H = skyBox.clientHeight; rainBox.width = W * r; rainBox.height = H * r; ctx.setTransform(r, 0, 0, r, 0, 0);
+    const snow = sky.kind === 'snow', wet = sky.kind === 'rain' || sky.kind === 'storm' || snow ? sky.wet : 0;
+    bits = Array.from({ length: Math.round(wet * room * (snow ? 420 : 640)) }, () => ({ x: any(-80, W + 80), y: any(-40, H), z: Math.random(), s: any(0, 6.3) }));
+    rings = snow ? [] : Array.from({ length: Math.round(wet * room * 34) }, () => ({ x: 0, y: 0, t: any(-1, 1), z: 1 }));
+    next = 2.5; flash = 0; bolt = null;
+  };
+  const frame = (dt) => {
+    ctx.clearRect(0, 0, W, H);
+    const k = Math.max(W / 1440, H / 800), shore = H - 146 * k, wind = Math.min(60, sky.wind || 0), snow = sky.kind === 'snow', dark = /dusk|night/.test(root.dataset.sky);
+    if (sky.kind === 'storm') { // one soft flash every several seconds, never a flicker
+      next -= dt; flash = Math.max(0, flash - dt * 1.7);
+      if (next <= 0) {
+        next = any(7, 13); flash = 1; let x = any(W * 0.55, W * 0.92), y = H * 0.08; bolt = [[x, y]];
+        while (y < shore - 60 * k) { y += any(16, 42) * k; x += any(-26, 26) * k; bolt.push([x, y]); }
+      }
+      if (flash) {
+        ctx.fillStyle = `rgba(214, 224, 255, ${(0.26 * flash * flash).toFixed(3)})`; ctx.fillRect(0, 0, W, H);
+        if (flash > 0.55) { ctx.lineJoin = 'round'; [[9, 0.16], [2.2, 0.95]].forEach(([w, a]) => { ctx.strokeStyle = `rgba(240, 244, 255, ${a * flash})`; ctx.lineWidth = w; ctx.beginPath(); bolt.forEach(([x, y], n) => (n ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); }); }
+      }
+    }
+    [0, 1, 2].forEach((band) => { // far, middle, near
+      ctx.beginPath();
+      bits.forEach((b) => {
+        if (Math.min(2, Math.floor(b.z * 3)) !== band) return;
+        if (snow) {
+          b.s += dt * 1.3; b.y += dt * (34 + 74 * b.z); b.x += dt * (wind * 3.2 * (0.5 + b.z) + 16 * Math.sin(b.s));
+          const r = 0.9 + 2.5 * b.z * b.z; ctx.moveTo(b.x + r, b.y); ctx.arc(b.x, b.y, r, 0, 6.3);
+        } else {
+          const v = 760 + 620 * b.z, side = wind * 6.5 * (0.6 + 0.4 * b.z), len = 0.012 + 0.012 * b.z; b.y += v * dt; b.x += side * dt;
+          ctx.moveTo(b.x, b.y); ctx.lineTo(b.x - side * len, b.y - v * len);
+        }
+        if (b.y > H + 20) { b.y = -30; b.x = any(-80 - wind * 5, W + 80); } if (b.x > W + 90) b.x = -80;
+      });
+      if (snow) { ctx.fillStyle = `rgba(255, 255, 255, ${[0.5, 0.72, 0.95][band]})`; ctx.fill(); } else { ctx.strokeStyle = `rgba(${dark ? '176, 194, 240' : '226, 236, 250'}, ${[0.24, 0.38, 0.54][band]})`; ctx.lineWidth = [0.8, 1.1, 1.5][band]; ctx.stroke(); }
+    });
+    rings.forEach((g) => { // drops meeting the water
+      g.t += dt * 1.6; if (g.t > 1) { g.t = any(-0.5, 0); const d = Math.random(); g.y = shore + 8 * k + d * 130 * k; g.x = any(0, W); g.z = 0.5 + d; }
+      if (g.t <= 0) return;
+      ctx.strokeStyle = `rgba(224, 234, 252, ${(0.5 * (1 - g.t)).toFixed(3)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(g.x, g.y, 13 * g.t * g.z * k, 3.4 * g.t * g.z * k, 0, 0, 6.3); ctx.stroke();
+    });
+  };
+  const run = (now) => { if (!running) return; if (!seen) { running = false; return; } frame(Math.min(0.05, (now - before) / 1000 || 0.016)); before = now; requestAnimationFrame(run); };
+  const start = () => {
+    if (!sky) return;
+    make();
+    if (still.matches || !(bits.length || sky.kind === 'storm')) { running = false; ctx.clearRect(0, 0, W, H); return; }
+    if (!running && seen) { running = true; before = performance.now(); requestAnimationFrame(run); }
+  };
+  addEventListener('resize', start);
+  if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { const was = seen; seen = e.isIntersecting; if (seen && !was) start(); }).observe(skyBox);
+  return { start, frame, make };
+})();
+addEventListener('weather', (e) => { if (e.detail.sky) { chosen = true; setSky(e.detail.sky); } showWeather({ city: window.skyCity, ...sky, ...e.detail }); }); // used by the design preview
+window.wxReady = true;
+lookOutside();
+setInterval(() => { if (!document.hidden) lookOutside(); }, 15 * 60000);
 
-applyLanguage(initialLang);
+// Motion: layers at different depths move at different speeds as the page scrolls
+// The community map. `lift` moves the camera: 0 hangs right above Greater Vancouver, 1 looks across the whole country.
+const clamp = (n) => Math.min(1, Math.max(0, n));
+const ease = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const mix = (a, b, t) => a + (b - a) * t;
+function chart(box) {
+  const M = JSON.parse(box.dataset.map), canvas = box.querySelector('canvas'), ctx = canvas.getContext('2d'), [hx, hy] = M.hub;
+  if (!ctx) return { size() {}, draw() {}, changed() {} };
+  const ones = [...box.querySelectorAll('.one')], orgs = [...box.querySelectorAll('.org')], hub = box.querySelector('.hub');
+  const far = Math.max(...M.towns.map(([x, y]) => Math.hypot(x - hx, y - hy)));
+  const towns = M.towns.map(([x, y]) => { const d = Math.hypot(x - hx, y - hy); return { x, y, d, from: 0.16 + 0.42 * d / far }; });
+  const dots = [];
+  M.rows.split(';').forEach((row, j) => { const n = row ? row.split(',') : []; for (let i = 0; i < n.length; i += 2) for (let q = 0; q < parseInt(n[i + 1], 36); q += 1) { const x = M.x + (parseInt(n[i], 36) + q + (j % 2) / 2) * M.s, y = M.y + j * M.s * 0.866; dots.push([x, y, Math.hypot(x - hx, y - hy), Math.min(...towns.map((t) => Math.hypot(x - t.x, y - t.y)))]); } });
+  const tours = [[1, 6], [7, 2], [4, 0], [3, 5], [6, 1], [0, 7], [5, 3], [2, 4]]; // someone in one community, an organization in another
+  let W = 0, H = 0, ink = null, sky = '', pick = -1, since = 0, told = -1;
+  const api = { size: null, draw: null, changed() {} };
+  const choose = (n) => { if (n === pick) return; pick = n; since = 0; box.classList.toggle('picked', n >= 0); api.changed(); };
+  orgs.forEach((el, n) => {
+    el.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse') choose(n); });
+    el.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse') choose(-1); });
+  });
+  document.addEventListener('click', (ev) => { const el = ev.target.closest('.org'), n = orgs.indexOf(el); if (n >= 0) choose(n); else if (pick >= 0) choose(-1); });
+  const size = () => { const r = Math.min(2, devicePixelRatio || 1); W = box.clientWidth; H = box.clientHeight; canvas.width = W * r; canvas.height = H * r; ctx.setTransform(r, 0, 0, r, 0, 0); };
+  const colours = () => { const now = document.documentElement.dataset.sky; if (now === sky) return; sky = now; const s = getComputedStyle(document.documentElement), v = (k) => s.getPropertyValue(`--${k}`).trim(); ink = { dots: v('dots'), near: v('dot2'), a: v('arc1'), b: v('arc2') }; };
+  const draw = (lift, time) => {
+    if (!W) return;
+    colours();
+    const phone = W < 641, e = ease(0, 0.8, lift), tilt = mix(1.5, phone ? 1.24 : 0.8, e), s = Math.sin(tilt), c = Math.cos(tilt), D = 9;
+    const wide = Math.min(W * (phone ? 0.174 : 0.171), H * (phone ? 0.2 : 0.31)), zoom = wide * Math.exp(Math.log(phone ? 3.2 : 3.6) * (1 - e));
+    const tx = mix(hx, phone ? 0.18 : 0.12, e), ty = mix(hy, phone ? -0.05 : 0.05, e), ox = W * 0.5, oy = H * mix(0.52, W < H ? 0.49 : 0.515, e);
+    const see = (x, y, h) => { const u = x - tx, v = y - ty, k = D / (D - v * c - h * s); return [ox + u * k * zoom, oy + (v * s - h * c) * k * zoom, k]; };
+    ctx.clearRect(0, 0, W, H);
+    // land: dots brighten as a ring from BiLink passes, and stay brighter around each community
+    const ring = lift > 0.05 ? ((time / 5200) % 1) * (far + 1.2) : -9, heaps = [[], [], [], []], r0 = Math.max(1, zoom * 0.0098);
+    dots.forEach(([x, y, d, near]) => { const p = see(x, y, 0); if (p[0] < -9 || p[0] > W + 9 || p[1] < -9 || p[1] > H + 9) return; const wave = Math.max(0, 1 - Math.abs(d - ring) / 0.17), lit = near < 0.3 || d < 0.34; heaps[(lit ? 2 : 0) + (wave > 0.35 ? 1 : 0)].push(p); });
+    heaps.forEach((h, n) => { ctx.fillStyle = n ? ink.near : ink.dots; ctx.globalAlpha = [0.85, 0.75, 0.62, 1][n]; ctx.beginPath(); h.forEach(([x, y, k]) => { const r = r0 * k * (n % 2 ? 1.45 : n ? 1.15 : 1); ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 6.3); }); ctx.fill(); });
+    // routes: each rises from BiLink and lands in a community
+    const top = (t) => 0.16 + 0.2 * t.d, on = (t, q) => see(mix(hx, t.x, q), mix(hy, t.y, q), 4 * top(t) * q * (1 - q));
+    const line = (pts) => { ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); };
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const from = pick < 0 ? -1 : tours.find((t) => t[1] === pick)[0];
+    const lands = towns.map((t) => ease(t.from + 0.18, t.from + 0.3, lift));
+    towns.forEach((t, i) => {
+      const go = ease(t.from, t.from + 0.24, lift); if (!go) return;
+      const a = see(hx, hy, 0), b = see(t.x, t.y, 0), g = ctx.createLinearGradient(a[0], a[1], b[0], b[1]), pts = Array.from({ length: 41 }, (_, n) => on(t, go * n / 40));
+      g.addColorStop(0, ink.a); g.addColorStop(1, ink.b);
+      const dim = pick < 0 || i === pick || i === from ? 1 : 0.18, bold = i === pick ? 1.6 : 1;
+      ctx.strokeStyle = ink.near; ctx.globalAlpha = 0.16 * dim; ctx.lineWidth = 3; line([a, see(mix(hx, t.x, go), mix(hy, t.y, go), 0)]);
+      ctx.strokeStyle = g; ctx.globalAlpha = 0.13 * dim; ctx.lineWidth = 7 * bold; line(pts); ctx.globalAlpha = 0.9 * dim; ctx.lineWidth = (phone ? 1.4 : 2) * bold; line(pts);
+      const wide2 = Math.max(1, (phone ? 27 : W < 961 ? 40 : 47) / (0.2 * zoom)); // people stand clear of the organization at any size
+      M.folk.forEach(([fx, fy], n) => { const f = see(t.x + fx * wide2 * lands[i], t.y + fy * wide2 * lands[i], 0), el = ones[i * M.folk.length + n]; ctx.strokeStyle = ink.near; ctx.globalAlpha = 0.8 * lands[i] * dim; ctx.lineWidth = 1.3; line([b, f]); el.style.transform = `translate(${f[0].toFixed(1)}px, ${f[1].toFixed(1)}px) scale(${(f[2] * lands[i]).toFixed(3)})`; });
+      orgs[i].style.transform = `translate(${b[0].toFixed(1)}px, ${b[1].toFixed(1)}px) scale(${(b[2] * lands[i]).toFixed(3)})`;
+    });
+    const show = (i, also) => (!lands[i] ? 0 : pick < 0 || i === pick || also ? 1 : 0.28);
+    orgs.forEach((el, i) => { el.style.opacity = show(i, false); }); ones.forEach((el, n) => { const i = Math.floor(n / M.folk.length); el.style.opacity = show(i, i === from); });
+    let news = -1; // the community whose name shows: the chosen one, or where a journey has just arrived
+    // journeys: a person, through BiLink, to an organization somewhere else
+    const live = ease(0.82, 0.95, lift);
+    if (pick >= 0 && !since) since = time || 1;
+    if (live) (pick < 0 ? [0, 0.5] : [0]).forEach((shift) => {
+      const beat = pick < 0 ? time / 4200 + shift : Math.max(0, time - since) / 2600, [f, t] = pick < 0 ? tours[(Math.floor(beat) * 2 + (shift ? 1 : 0)) % tours.length] : [from, pick], q = beat % 1, p = ease(0, 0.86, q), A = towns[f], B = towns[t], half = A.d / (A.d + B.d);
+      const spot = (v) => (v < half ? on(A, 1 - v / half) : on(B, (v - half) / (1 - half)));
+      for (let n = 0; n < 16; n += 1) { const v = p - n * 0.011; if (v <= 0 || q > 0.88) break; const [x, y, k] = spot(v); ctx.globalAlpha = live * (1 - n / 16) ** 1.6; ctx.fillStyle = ink.b; ctx.beginPath(); ctx.arc(x, y, (n ? 3.4 - n * 0.16 : 4.6) * k * (phone ? 0.7 : 1), 0, 6.3); ctx.fill(); }
+      const hit = clamp((q - 0.84) / 0.16); if (q > 0.62 && !shift) news = t; if (hit) { const [x, y, k] = see(B.x, B.y, 0); ctx.globalAlpha = live * (1 - hit); ctx.strokeStyle = ink.b; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.ellipse(x, y, (20 + 34 * hit) * k * (phone ? 0.65 : 1), (20 + 34 * hit) * k * s * (phone ? 0.65 : 1), 0, 0, 6.3); ctx.stroke(); }
+    });
+    if (pick >= 0) news = pick;
+    if (news !== told) { told = news; orgs.forEach((el, i) => el.classList.toggle('named', i === news)); }
+    const h = see(hx, hy, 0); // rings around BiLink
+    [0, 0.5].forEach((d) => { const q = (time / 3600 + d) % 1; ctx.globalAlpha = 0.5 * (1 - q); ctx.strokeStyle = ink.near; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(h[0], h[1], zoom * 0.42 * q + 10, (zoom * 0.42 * q + 10) * s, 0, 0, 6.3); ctx.stroke(); });
+    ctx.globalAlpha = 1;
+    hub.style.opacity = 1; hub.style.transform = `translate(${h[0].toFixed(1)}px, ${h[1].toFixed(1)}px) scale(${mix(1.25, 1, e).toFixed(3)})`;
+  };
+  return Object.assign(api, { size, draw });
+}
+// Where the visitor is: the menu and the chapter dots mark the current part, a thin line shows how far down the page
+const bar = document.querySelector('header'), marks = [...$$('.rail a')].map((a) => [a.hash, document.querySelector(a.hash)]);
+const menuOf = { '#network': '#about', '#canada': '#programs' };
+let spot = '';
+function locate() {
+  const end = document.documentElement.scrollHeight - innerHeight;
+  root.classList.toggle('down', scrollY > 40);
+  bar.style.setProperty('--read', end > 0 ? clamp(scrollY / end).toFixed(4) : 0);
+  let now = marks[0][0];
+  marks.forEach(([id, el]) => { if (el.getBoundingClientRect().top <= innerHeight * 0.45) now = id; });
+  if (scrollY < 40) now = marks[0][0]; else if (end - scrollY < 4) now = marks[marks.length - 1][0];
+  if (now === spot) return;
+  spot = now;
+  $$('.rail a').forEach((a) => (a.hash === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+  $$('header nav a, .menu a').forEach((a) => (a.hash === (menuOf[now] || now) ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+}
+addEventListener('scroll', locate, { passive: true });
+addEventListener('resize', locate);
+locate();
 
-// 统一在最后进行一次干净的初始化
-setTimeout(() => {
-    ScrollTrigger.refresh();
-    initScrollSnapping();
-}, 300);
+// The panorama: `focus` is the place being looked at for a progress of 0 to 1, so every province can be reached, the first and last too
+const pan = document.querySelector('.pan'), world = document.querySelector('.trip'), signs = [...$$('.at')], halts = signs.map((el) => +el.dataset.x);
+const hops = [...$$('.hop')], halt = [...$$('.route div button')], line = document.querySelector('.route em');
+let here = 0, ride = (n) => { // without motion the picture is a plain sideways scroller
+  pan.scrollTo({ left: halts[n] * world.offsetWidth / 4400 - pan.offsetWidth / 2 });
+  mark(n);
+};
+function view() {
+  const w = pan.offsetWidth, s = world.offsetWidth / 4400 || 1, far = Math.max(0, world.offsetWidth - w);
+  const reach = clamp(1 - 2 * Math.min(halts[0], 4400 - halts[halts.length - 1]) * s / Math.max(1, w)), from = w * (1 - reach) / 2, span = far + w * reach || 1;
+  return { focus: (p) => (from + p * span) / s, progress: (x) => clamp((x * s - from) / span) };
+}
+function mark(n, x = halts[n]) {
+  here = n;
+  let k = halts.findIndex((h) => h > x); if (k < 0) k = halts.length - 1; if (k === 0) k = 1;
+  line.style.transform = `scaleX(${clamp((k - 1 + clamp((x - halts[k - 1]) / (halts[k] - halts[k - 1]))) / (halts.length - 1)).toFixed(4)})`;
+  halt.forEach((b, i) => { b.firstChild.classList.toggle('past', i < n); b.firstChild.classList.toggle('here', i === n); });
+  signs.forEach((el, i) => el.classList.toggle('here', i === n));
+  hops[0].disabled = n === 0; hops[1].disabled = n === halts.length - 1;
+}
+const nearest = (x) => halts.reduce((best, h, n) => (Math.abs(h - x) < Math.abs(halts[best] - x) ? n : best), 0);
+let aim = -1, rest = 0; // quick presses add up while the page is still moving
+const step = (d) => {
+  aim = Math.min(halts.length - 1, Math.max(0, (aim < 0 ? here : aim) + d));
+  clearTimeout(rest); rest = setTimeout(() => { aim = -1; }, 900);
+  ride(aim);
+};
+hops.forEach((b) => b.addEventListener('click', () => step(+b.dataset.hop)));
+halt.forEach((b, n) => b.addEventListener('click', () => ride(n)));
+document.querySelector('.route').addEventListener('keydown', (e) => {
+  const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (d) { e.preventDefault(); step(d); }
+});
+mark(0);
+
+const map = chart(document.querySelector('.map'));
+if (calm.matches || !('IntersectionObserver' in window)) { // no motion: the finished map, still
+  const still = () => { map.size(); map.draw(1, 0); };
+  addEventListener('resize', still);
+  map.changed = still;
+  new MutationObserver(still).observe(document.documentElement, { attributes: true, attributeFilter: ['data-sky'] });
+  still();
+  pan.addEventListener('scroll', () => { const x = (pan.scrollLeft + pan.offsetWidth / 2) * 4400 / (world.offsetWidth || 1); mark(nearest(x), x); }, { passive: true });
+}
+if (!calm.matches && 'IntersectionObserver' in window) {
+  root.classList.add('motion');
+  const one = (s) => document.querySelector(s);
+  const hero = one('.hero'), words = one('.hero .in'), strip = one('.strip'), stage = one('.stage'), trip = one('.trip'), train = one('.train');
+  const heroLayers = [...hero.querySelectorAll('.layer')].map((el) => [el, +el.dataset.k]);
+  const tripLayers = [...trip.querySelectorAll('.layer')].map((el) => [el, +el.dataset.f, +el.dataset.a]);
+  const cards = [...$$('.cards article')].map((el) => [el, [...el.querySelectorAll('[data-x], [data-y]')].map((g) => [g, +g.dataset.x || 0, +g.dataset.y || 0])]);
+  const grow = one('.grow'), frame = one('.frame');
+  let travel = 0, scale = 1, queued = false, lift = 0, looping = false, sight = view();
+  pan.removeAttribute('tabindex');
+
+  // The mandate lights up piece by piece as it is read: words in English and French, characters in Chinese
+  const creed = one('.say h2');
+  let bits = [], lit = -1;
+  const split = () => {
+    const han = /^zh/.test(root.lang);
+    creed.setAttribute('aria-label', creed.innerText || creed.textContent);
+    [...creed.childNodes].forEach((node) => {
+      if (node.nodeType !== 3) return;
+      const line = document.createElement('span');
+      line.setAttribute('aria-hidden', 'true');
+      (han ? [...node.data] : node.data.split(/(\s+)/)).forEach((s) => { if (!s.trim()) { line.append(s); return; } const w = document.createElement('span'); w.className = 'w'; w.textContent = s; line.append(w); });
+      node.replaceWith(line);
+    });
+    bits = [...creed.querySelectorAll('.w')]; lit = -1;
+  };
+  split();
+  addEventListener('language', () => { split(); measure(); });
+
+  function measure() {
+    travel = Math.max(0, trip.offsetWidth - stage.offsetWidth);
+    scale = trip.offsetWidth / 4400 || 1;
+    strip.style.height = `${stage.offsetHeight + Math.min(travel * 0.75, innerHeight * 2.4)}px`;
+    grow.style.height = `${frame.offsetHeight + innerHeight * 1.1}px`;
+    map.size();
+    sight = view();
+    draw();
+  }
+  function draw() {
+    queued = false;
+    const vh = innerHeight, y = scrollY;
+    if (y < hero.offsetHeight + 100) {
+      heroLayers.forEach(([el, k]) => { el.style.transform = `translate3d(0, ${(y * k).toFixed(1)}px, 0)`; });
+      words.style.transform = `translate3d(0, ${(y * 0.16).toFixed(1)}px, 0)`;
+      words.style.opacity = 1 - clamp((y - 160) / 380);
+    }
+    const at = creed.getBoundingClientRect();
+    if (at.top < vh && at.bottom > 0) {
+      const now = Math.round(clamp((vh * 0.88 - at.top) / (vh * 0.42)) * bits.length);
+      if (now !== lit) { lit = now; bits.forEach((w, n) => w.classList.toggle('lit', n < now)); }
+    }
+    const box = strip.getBoundingClientRect();
+    if (box.top < vh && box.bottom > 0) {
+      const q = clamp((stage.getBoundingClientRect().top - box.top) / Math.max(1, box.height - stage.offsetHeight));
+      trip.style.transform = `translate3d(${(-q * travel).toFixed(1)}px, 0, 0)`;
+      tripLayers.forEach(([el, f, a]) => { el.style.transform = `translate3d(${((q - a) * travel * f).toFixed(1)}px, 0, 0)`; });
+      const middle = (q * travel + stage.offsetWidth / 2) / scale;
+      train.setAttribute('transform', `translate(${Math.min(3170, Math.max(340, middle - 640)).toFixed(1)} 0)`);
+      const x = sight.focus(q);
+      mark(nearest(x), x);
+    }
+    const g = grow.getBoundingClientRect();
+    if (g.top < vh && g.bottom > 0) lift = clamp(0.04 + (frame.getBoundingClientRect().top - g.top) / Math.max(1, (g.height - frame.offsetHeight) * 0.88));
+    if (box.top < vh && box.bottom > 0) { // the panorama opens from a card to the full width, and closes again
+      const shut = Math.max(1 - clamp((vh - box.top) / (vh * 0.8)), clamp((vh - box.bottom) / (vh * 0.8)));
+      stage.style.clipPath = shut ? `inset(0 ${(shut * 7).toFixed(2)}vw round ${(shut * 44).toFixed(1)}px)` : 'none';
+    }
+    cards.forEach(([el, parts]) => {
+      const b = el.getBoundingClientRect();
+      if (b.top > vh || b.bottom < 0) return;
+      const p = clamp((vh - b.top) / (vh + b.height));
+      parts.forEach(([g, dx, dy]) => { g.style.transform = `translate(${(dx * p).toFixed(1)}px, ${(dy * p).toFixed(1)}px)`; });
+    });
+  }
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  measure();
+
+  // Small animations run only while their picture is on screen; blocks rise in once
+  const live = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('on', e.isIntersecting)), { threshold: 0.05 });
+  [hero, stage, ...$$('.cards article')].forEach((el) => live.observe(el));
+  const turn = (time) => { if (!looping) return; map.draw(lift, time); requestAnimationFrame(turn); };
+  new IntersectionObserver(([e]) => { const was = looping; looping = e.isIntersecting; if (looping && !was) requestAnimationFrame(turn); }).observe(frame);
+
+  // A light pull towards the start of a chapter once scrolling stops. It never acts inside the two scenes that follow the scroll.
+  let last = scrollY, way = 0, wait = 0, held = false, gliding = false;
+  ride = (n) => { // scroll the page to the moment that shows this province
+    gliding = true;
+    const top = strip.getBoundingClientRect().top + scrollY - bar.offsetHeight;
+    scrollTo({ top: Math.round(top + sight.progress(halts[n]) * (strip.offsetHeight - stage.offsetHeight)), behavior: 'smooth' });
+  };
+  document.addEventListener('click', (e) => { if (e.target.closest('a[href^="#"]')) gliding = true; }); // a jump lands where it was sent
+  const chapters = () => { // [position, reach ahead, reach behind], in screens
+    const y = scrollY, up = (el) => el.getBoundingClientRect().top + y - bar.offsetHeight, end = (el) => el.getBoundingClientRect().bottom + y - innerHeight;
+    return [[0, 0.3, 0.12], [up(one('.say')), 0.3, 0.12], [up(grow), 0.3, 0, 'in'], [end(grow), 0, 0.3, 'out'], [up(one('.prog')), 0.45, 0.12], [up(strip), 0.45, 0, 'in'], [end(strip), 0, 0.5, 'out'], [up(one('.join')), 0.55, 0.1]];
+  };
+  const settle = () => {
+    if (gliding) { gliding = false; way = 0; return; }
+    if (held || !way) return;
+    const y = scrollY, vh = innerHeight;
+    const pick = chapters().map(([at, ahead, behind, kind]) => {
+      const gap = (at - y) * way / vh; // positive: still ahead of us
+      if (way < 0 && kind) [ahead, behind] = kind === 'out' ? [0.55, 0] : [0, 0.5];
+      return Math.abs(gap) < 0.006 ? [-1, at] : gap > 0 && gap <= ahead ? [gap, at] : gap < 0 && -gap <= behind ? [-gap + 0.2, at] : null;
+    }).filter(Boolean).sort((a, b) => a[0] - b[0])[0];
+    way = 0;
+    if (pick && pick[0] >= 0) { gliding = true; scrollTo({ top: pick[1], behavior: 'smooth' }); }
+  };
+  addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - last) > 1) way = Math.sign(y - last); last = y; clearTimeout(wait); wait = setTimeout(settle, 170); }, { passive: true });
+  ['wheel', 'keydown', 'pointerdown'].forEach((k) => addEventListener(k, () => { gliding = false; }, { passive: true }));
+  addEventListener('touchstart', () => { held = true; gliding = false; }, { passive: true });
+  ['touchend', 'touchcancel'].forEach((k) => addEventListener(k, () => { held = false; clearTimeout(wait); wait = setTimeout(settle, 170); }, { passive: true }));
+  const rise = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in-view'); rise.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  $$('[data-r]').forEach((el) => rise.observe(el));
+}
